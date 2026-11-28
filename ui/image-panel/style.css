@@ -601,7 +601,32 @@ body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls>summary
 body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls p{display:none}
 body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls button{display:flex;width:100%;margin:3px 0}
 body.sidebar-collapsed:not(.desktop-canvas-layout) .sidebar-connection{padding:6px 3px}
-
+/* Quiet controls: keep the canvas visually dominant and use hover for detail. */
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+body:not(.desktop-canvas-layout) .workbench-sidebar .selection-actions button{
+  background:transparent;border-color:transparent;color:#b6c9d1;box-shadow:none;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar .selection-actions button:hover:not(:disabled){
+  background:#263945;border-color:transparent;color:#e0eff1;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true]{
+  background:#25454b;border-color:transparent;color:#d5f0ed;box-shadow:inset 2px 0 #7bc9c6;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card{
+  padding:4px 0 0;border:0;border-top:1px solid #293b46;border-radius:0;background:transparent;gap:4px;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results{
+  background:transparent;border-color:transparent;color:#dcebed;box-shadow:inset 2px 0 #6faeb2;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results:hover{
+  background:#263945;border-color:transparent;
+}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar button[data-command-icon]{
+  min-width:32px;min-height:32px;border-radius:7px;
+}
 /* Desktop already discloses the complete tool group in one step. */
 .desktop-canvas-layout #sidebar-more>summary{display:none}
 body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters{font-size:0!important}

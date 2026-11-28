@@ -78,6 +78,17 @@ test('narrow viewports start collapsed and resize automatically until the user c
  assert.equal(styles.get('--tools'),'172px');
 });
 
+test('icon controls show useful hover details without losing accessible names',()=>{
+ const {elements}=harness();
+ for(const id of ['open-input-context','gpa-entry','calibration-entry','column-candidate-entry','open-results','stem-canvas-target']){
+  const el=elements.get(id);
+  assert.ok(el.attrs.get('data-command-icon'),id+' has an icon');
+  assert.equal(el.attrs.get('aria-label'),el.textContent,id+' keeps its readable name');
+  assert.ok(el.title.length>el.textContent.length+8,id+' exposes a useful hover description');
+  assert.notEqual(el.title,el.textContent,id+' does not rely on a generic one-word tooltip');
+ }
+});
+
 test('desktop opens research controls with the existing one-step tools disclosure',()=>{
  const elements=new Map();
  const element=(id='')=>({id,open:false,hidden:true,children:[],attrs:new Map(),append(...nodes){this.children.push(...nodes)},setAttribute(k,v){this.attrs.set(k,v)}});
