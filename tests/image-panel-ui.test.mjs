@@ -1,7 +1,7 @@
 import {createJointResearchDialog} from '../ui/image-panel/joint-research-ui.mjs';
 import {ResearchContinuation} from '../ui/image-panel/research-continuation.mjs';
 import {CifCandidatesUI} from '../ui/image-panel/cif-candidates.mjs';
-import {installSidebarControls} from '../ui/image-panel/sidebar-controls.mjs';
+import {installSidebarControls,installThemeControls} from '../ui/image-panel/sidebar-controls.mjs';
 import {LiveFftPreview,LiveFftInputChanged} from '../ui/image-panel/live-fft.mjs';
 // Execute the actual UI event handlers with a deterministic DOM/canvas/API shim.
 // No browser timing, DM, private data, or worker/backend qualification is implied.
@@ -129,7 +129,7 @@ async function harness(initial=fixture(),{windowStates=[],panelGeometry=false,st
  const elements=new Map();const $=id=>{if(!elements.has(id))elements.set(id,new Element(id));return elements.get(id);};
  $('brightness').value='0';$('contrast').value='1';$('colormap').value='gray';$('tone-reverse').checked=false;$('zoom').value='1';$('mode').value='line';$('status').value='hypothesized';$('fft-window').value='hann';$('fft-mean').checked=true;
  const math=Object.create(Math);math.pow=(a,b)=>{stats.pow++;return Math.pow(a,b);};
- const sandbox={createJointResearchDialog,ResearchContinuation,CifCandidatesUI,installSidebarControls,...userWorkflow,...coordinates,...viewerState,...viewerRender,...displayTone,...annotationPresentation,...figureExport,...observationContract,...roiEditing,...knownLength,renderSequenceEvidence,renderDomainEvidence,ResearchWorkspace,ResearchLeadsUI,PublicResearchUI,WorkspaceControls,RoiComparisonPanel,settleWorkspaceWindows,ExecutionHistoryPanel,SourceProofPanel,SelectionFftRelations,LiveFftPreview,LiveFftInputChanged,readPanelActionPreflight,WindowWorkspace,readWindowCollection,readWindowCamera,readWindowViewContext,requiresMeasurementJump,measurementReadContext,referenceFromStatistics,console,Math:math,Uint8ClampedArray,performance,crypto:{randomUUID},
+ const sandbox={createJointResearchDialog,ResearchContinuation,CifCandidatesUI,installSidebarControls,installThemeControls,...userWorkflow,...coordinates,...viewerState,...viewerRender,...displayTone,...annotationPresentation,...figureExport,...observationContract,...roiEditing,...knownLength,renderSequenceEvidence,renderDomainEvidence,ResearchWorkspace,ResearchLeadsUI,PublicResearchUI,WorkspaceControls,RoiComparisonPanel,settleWorkspaceWindows,ExecutionHistoryPanel,SourceProofPanel,SelectionFftRelations,LiveFftPreview,LiveFftInputChanged,readPanelActionPreflight,WindowWorkspace,readWindowCollection,readWindowCamera,readWindowViewContext,requiresMeasurementJump,measurementReadContext,referenceFromStatistics,console,Math:math,Uint8ClampedArray,performance,crypto:{randomUUID},
   workbenchDesktop:{...(desktopReview?{reviewImage:desktopReview}:{}),...(desktopStop?{stopImageReview:desktopStop}:{}),...(desktopOpen?{openImage:desktopOpen}:{}),onAction(handler){desktopAction=handler;}},
   addEventListener:(name,fn)=>windowListeners.set(name,fn),
   WindowWorkspace:class extends WindowWorkspace{noteCameraIntent(){cameraIntentCount++;super.noteCameraIntent();}},

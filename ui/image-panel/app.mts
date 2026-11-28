@@ -1,6 +1,6 @@
 import {defaultTone,readTone} from './display-tone.mjs';
 import {ResearchContinuation} from './research-continuation.mjs';
-import {installSidebarControls} from './sidebar-controls.mjs';
+import {installSidebarControls,installThemeControls} from './sidebar-controls.mjs';
 import {installDesktopCanvasLayout,renderDesktopScanContext} from './desktop-canvas-layout.mjs';
 import {LiveFftPreview,LiveFftInputChanged} from './live-fft.mjs';
 import type {LiveFftInput,LiveFftResult} from './live-fft.mjs';
@@ -54,6 +54,7 @@ import {checkObservationNote,observationReadback,observationPurpose} from './obs
 import type {PanelRoiSnapshot} from './roi-observations.mjs';
 const $=(id:string)=>document.getElementById(id)!,canvas=$('canvas'),ctx=canvas.getContext('2d')!,baseCanvas=$('base-canvas'),baseContext=baseCanvas.getContext('2d',{willReadFrequently:true})!,marksCanvas=$('marks-canvas'),marksContext=marksCanvas.getContext('2d')!,stage=$('image-stage'),viewport=$('viewport');
 const desktopLayout=typeof (globalThis as typeof globalThis & {workbenchDesktop?:DesktopActionBridge}).workbenchDesktop?.chooseScanFile==='function';
+installThemeControls(document);
 if(desktopLayout)installDesktopCanvasLayout(document);else installSidebarControls(document);
 let measurementToolMode:'length'|'angle'|'diffraction'|null=null;
 let directAngle:{object_id:string;frame:unknown;calibration:unknown;panel:WirePanel|null;points:number[][];attempted:boolean}|null=null;

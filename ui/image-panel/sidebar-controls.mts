@@ -46,3 +46,30 @@ export function installSidebarControls(document:BrowserDocument,environment:Side
  environment.addEventListener?.('resize',()=>{const next=(environment.innerWidth??Infinity)<=760;if(next!==smallScreen){smallScreen=next;if(automatic){collapsed=next;apply();}}});
  apply();
 }
+
+type Theme = 'light' | 'dark';
+interface ThemeEnvironment {
+ localStorage?:{getItem(key:string):string|null;setItem(key:string,value:string):void};
+ matchMedia?:(query:string)=>{matches:boolean;addEventListener?:(type:'change',listener:(event:{matches:boolean})=>void)=>void};
+}
+const storageKey='microscopy-workbench-theme';
+
+// Chrome only: never touch the canvas, display-tone state, or scientific data.
+export function installThemeControls(document:BrowserDocument,environment:ThemeEnvironment=globalThis as typeof globalThis & ThemeEnvironment){
+ const button=document.getElementById('toggle-theme');
+ if(!button)return;
+ let saved:Theme|null=null;
+ try{const value=environment.localStorage?.getItem(storageKey);if(value==='light'||value==='dark')saved=value;}catch{/* Storage may be disabled; the switch still works for this session. */}
+ let media:ReturnType<NonNullable<ThemeEnvironment['matchMedia']>>|undefined;
+ try{media=environment.matchMedia?.('(prefers-color-scheme: dark)');}catch{/* Default to dark when the environment has no media query support. */}
+ let theme:Theme=saved??(media?(media.matches?'dark':'light'):'dark');
+ const apply=()=>{
+  document.body.setAttribute('data-theme',theme);
+  const next=theme==='dark'?'浅色':'深色';
+  button.setAttribute('aria-label',`切换到${next}主题`);
+  button.setAttribute('title',`切换到${next}主题（仅改变界面，不改变图像）`);
+ };
+ apply();
+ button.onclick=()=>{theme=theme==='dark'?'light':'dark';saved=theme;apply();try{environment.localStorage?.setItem(storageKey,theme);}catch{/* Keep the current session usable without storage. */}};
+ media?.addEventListener?.('change',event=>{if(!saved){theme=event.matches?'dark':'light';apply();}});
+}
