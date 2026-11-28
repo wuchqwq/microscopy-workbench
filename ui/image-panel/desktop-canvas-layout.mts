@@ -6,6 +6,8 @@ export function installDesktopCanvasLayout(document:BrowserDocument){
  const strip=get('desktop-toolstrip'),groups=get('desktop-workflow-groups'),toggle=get('desktop-tools-toggle');
  const canvas=get('desktop-canvas-tools'),quick=get('desktop-quick-actions');
  document.body.classList.add('desktop-canvas-layout');
+ // Desktop already has a single '更多工具' disclosure for these groups.
+ get('sidebar-more').open=true;
  canvas.append(sidebar.querySelector('.selection-palette')!,sidebar.querySelector('.zoom-control')!);
  for(const id of ['fft','gpa-entry','compare-fft-source','calibration-entry','diffraction-tool-entry','open-cif-candidates','toggle-properties','open-results'])quick.append(get(id));
  groups.append(...sidebar.querySelectorAll('.sidebar-group, .sidebar-connection'));
