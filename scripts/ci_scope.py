@@ -26,6 +26,7 @@ F3B_JOBS = {"actual-diffsims-mcp": "crystal"}
 
 # Tests with opt-in execution, or not included in the regular Node suite.
 SPECIAL_TESTS = {
+    "tests/golden-path-smoke.mjs": {"node", "boundary"},
     "tests/compiled-baseline-compat.test.mjs": {"node", "compat"},
     "tests/runtime-transport-parity.test.mjs": {"node", "compat"},
     "tests/f4-gpa-integration.test.mjs": {"node", "gpa", "integration", "boundary"},

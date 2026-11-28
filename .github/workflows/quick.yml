@@ -401,6 +401,18 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: python -m pip install -r requirements-images.txt
+      - name: Public synthetic Golden Path (save / reopen / export)
+        env:
+          MICROSCOPY_PYTHON: python
+          MICROSCOPY_SMOKE_OUTPUT: ${{ runner.temp }}/golden-path
+        run: node dist/tests/golden-path-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-synthetic-golden-path
+          path: ${{ runner.temp }}/golden-path
+          if-no-files-found: warn
+          retention-days: 14
       - run: npm run test:science
         env:
           MICROSCOPY_PYTHON: python

@@ -1,0 +1,78 @@
+name: Release synthetic Golden Path
+on:
+  push:
+    tags: ['*']
+  release:
+    types: [published, prereleased]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  golden-path:
+    name: Clean install and synthetic round trip
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Prepare logs and record exact checkout
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-evidence"
+          git rev-parse HEAD | tee "$RUNNER_TEMP/release-evidence/commit.txt"
+          git status --porcelain > "$RUNNER_TEMP/release-evidence/worktree.txt"
+      - name: Clean install and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            node --version
+            npm --version
+            python --version
+            npm ci --ignore-scripts --no-audit --no-fund
+            python -m pip install --only-binary=:all: -r requirements-images.txt
+            python -m pip freeze
+            npm run build
+          } 2>&1 | tee "$RUNNER_TEMP/release-evidence/install-build.log"
+      - name: Synthetic save, reopen and export
+        shell: bash
+        env:
+          MICROSCOPY_PYTHON: python
+          MICROSCOPY_SMOKE_OUTPUT: ${{ runner.temp }}/release-evidence/golden-path
+        run: |
+          set -o pipefail
+          node dist/tests/golden-path-smoke.mjs 2>&1 | tee "$RUNNER_TEMP/release-evidence/smoke.log"
+      - name: Write bounded status
+        if: always()
+        shell: bash
+        env:
+          RESULT: ${{ job.status }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-evidence"
+          CHECKOUT_SHA="$(cat "$RUNNER_TEMP/release-evidence/commit.txt" 2>/dev/null || printf unknown)"
+          {
+            echo '# Release synthetic Golden Path status'
+            echo
+            echo "- Result before evidence upload: $RESULT"
+            echo "- Checked-out commit: $CHECKOUT_SHA"
+            echo "- Event SHA: $EVENT_SHA"
+            echo '- Scope: Ubuntu, clean Node/Python install, generated synthetic TIFF, stdio/Panel HTTP FFT, save, reopen, reuse and export.'
+            echo '- NOT_TESTED / experimental for this gate: real-specimen accuracy, expert-frozen tolerances, browser gestures, native desktop, other operating systems and other algorithms.'
+            echo '- A completed release event is not blocked retroactively by this check; protect tags or require a passing candidate run before publishing.'
+          } | tee "$RUNNER_TEMP/release-evidence/status.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-golden-path-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-evidence
+          if-no-files-found: warn
+          retention-days: 30
