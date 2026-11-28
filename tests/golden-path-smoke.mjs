@@ -31,11 +31,13 @@ print(json.dumps({'python':sys.executable,'python_version':sys.version.split()[0
 `,source],{encoding:'utf8',env:{...process.env,PYTHONPATH:''}});
 assert.equal(generated.status,0,generated.stderr);
 const environment=JSON.parse(generated.stdout.trim());
+assert.ok(path.isAbsolute(environment.python),'resolved Python executable must be absolute');
+const panelPython=environment.python;
 const gitHead=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8'});
 const gitStatus=spawnSync('git',['status','--porcelain','--untracked-files=normal'],{encoding:'utf8'});
 writeFileSync(path.join(output,'environment.json'),JSON.stringify({...environment,node:process.version,platform:process.platform,architecture:process.arch,git_head:gitHead.status===0?gitHead.stdout.trim():null,git_worktree_dirty:gitStatus.status===0?Boolean(gitStatus.stdout.trim()):null,smoke:'golden-path-v1'},null,2)+'\n');
 const sourceHash=hash(source);
-const client=new StdioImageClient({workspace,python});
+const client=new StdioImageClient({workspace,python:panelPython});
 let panel;
 const calls=[];
 let serial=0;
@@ -44,7 +46,7 @@ try{
  const opened=await call('image_open',{source_path:source});
  const frame=await call('image_frame',{object_id:opened.object_id,frame_index:0});
  const view=await call('image_preview',{object_id:frame.object_id,max_size:128});
- panel=await createImagePanel({workspace,python,object_id:view.object_id});
+ panel=await createImagePanel({workspace,python:panelPython,object_id:view.object_id});
  const post=async(route,body)=>{
   const state=panel.state(),origin=new URL(panel.url).origin;
   const response=await fetch(origin+route,{method:'POST',headers:{Origin:origin,'X-Panel-Token':panel.token,'Content-Type':'application/json',Connection:'close'},body:JSON.stringify({expected_object_id:state.object.object_id,draft_revision:state.edit_state.draft_revision,...body})});
@@ -57,7 +59,7 @@ try{
  assert.equal(saved.workspace_analysis.status,'clean');
  const expectedObject=panel.state().object.object_id;
  await panel.close();panel=null;
- panel=await createImagePanel({workspace,python,object_id:expectedObject,analysis_restore:readAnalysisWorkspaceResumeSnapshot(workspace)});
+ panel=await createImagePanel({workspace,python:panelPython,object_id:expectedObject,analysis_restore:readAnalysisWorkspaceResumeSnapshot(workspace)});
  assert.equal(panel.state().object.object_id,expectedObject);
  const reopenedLive=(await post('/api/action',{action:'live-fft',params:{selection,window:'hann',subtract_mean:true}})).live_fft;
  assert.deepEqual(reopenedLive,{...live,reused:true},'reopen must reuse the saved FFT, not create a historical duplicate');
