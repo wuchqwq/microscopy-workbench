@@ -3,7 +3,7 @@ import type {BrowserDocument} from './browser-ports.mjs';
 interface SidebarEnvironment {innerWidth?:number;addEventListener?:(name:string,listener:()=>void)=>void;}
 export function installSidebarControls(document:BrowserDocument,environment:SidebarEnvironment=globalThis as typeof globalThis & SidebarEnvironment){
  const toggle=document.getElementById('toggle-sidebar'),resizer=document.getElementById('sidebar-resizer');if(!toggle||!resizer)return;
- let width=172,collapsed=(environment.innerWidth??Infinity)<=760,automatic=true,smallScreen=collapsed,drag:{pointer:number;x:number;width:number}|null=null;
+ const initialWidth=environment.innerWidth??Infinity;let width=initialWidth<=900?152:172,collapsed=initialWidth<=760,automatic=true,drag:{pointer:number;x:number;width:number}|null=null;
  const apply=()=>{const value=collapsed?46:width;const style=document.body.style as unknown as {setProperty?:(key:string,value:string)=>void};if(style.setProperty)style.setProperty('--tools',value+'px');else document.body.setAttribute('style','--tools:'+value+'px');document.body.classList.toggle('sidebar-collapsed',collapsed);toggle.textContent=collapsed?'›':'‹';toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'展开工具栏':'折叠工具栏');toggle.title=collapsed?'展开工具名称':'折叠为图标栏';resizer.setAttribute('aria-valuenow',String(value));resizer.setAttribute('aria-valuetext',collapsed?'图标栏':value+' 像素');};
  toggle.onclick=()=>{automatic=false;collapsed=!collapsed;apply();};
  resizer.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();automatic=false;collapsed=false;drag={pointer:event.pointerId,x:event.clientX,width};resizer.setPointerCapture(event.pointerId);apply();};
@@ -43,7 +43,7 @@ export function installSidebarControls(document:BrowserDocument,environment:Side
   'stem-canvas-clear':'清除 STEM 画布角色标记；不会删除图像或研究结果。',
  };
  for(const [id,icon]of Object.entries(icons)){const el=document.getElementById(id);if(!el)continue;const label=el.textContent?.trim()||id;el.setAttribute('data-command-icon',icon);el.setAttribute('aria-label',label);if(help[id])el.title=help[id];else if(!el.title)el.title=label;}
- environment.addEventListener?.('resize',()=>{const next=(environment.innerWidth??Infinity)<=760;if(next!==smallScreen){smallScreen=next;if(automatic){collapsed=next;apply();}}});
+ environment.addEventListener?.('resize',()=>{if(!automatic)return;const viewport=environment.innerWidth??Infinity;collapsed=viewport<=760;width=viewport<=900?152:172;apply();});
  apply();
 }
 

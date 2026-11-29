@@ -739,169 +739,184 @@ pre{color:var(--text);background:var(--chrome-input)}
 body[data-theme=light] .usage-dialog dt,body[data-theme=light] .usage-dialog code,body[data-theme=light] .usage-dialog .usage-flow{color:var(--text)}
 body[data-theme=light] .research-panel small,body[data-theme=light] .sidebar-connection p{color:var(--muted)}
 
-/* Instrument palette refinement: the image stays quiet and central; the
-   active tool is the only high-contrast control.  IDs and interaction hooks
-   remain untouched so this is presentation-only. */
-body:not(.desktop-canvas-layout) .workbench-sidebar{
-  background:var(--chrome-sidebar);border-right:1px solid var(--chrome-divider);
-  box-shadow:4px 0 18px var(--chrome-shadow);z-index:4;container-type:inline-size;
+/* Refined instrument rail: quiet chrome, real line icons, and labels that remain legible. */
+body:not(.desktop-canvas-layout){--tools:172px}
+@media(max-width:900px){body:not(.desktop-canvas-layout){--tools:152px}}
+body:not(.desktop-canvas-layout) .canvas-tools.workbench-sidebar{
+  width:var(--tools);min-width:0;overflow-x:hidden;overflow-y:auto;align-items:stretch;
+  padding:0;gap:0;background:var(--chrome-sidebar);border-right:1px solid var(--chrome-divider);
+  box-shadow:none;z-index:4;color:var(--text)
 }
+body:not(.desktop-canvas-layout) .sidebar-heading{
+  min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 9px;border-bottom:1px solid var(--chrome-divider)
+}
+body:not(.desktop-canvas-layout) .sidebar-heading>span{
+  color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.04em
+}
+body:not(.desktop-canvas-layout) .sidebar-heading button{
+  width:25px;min-width:25px;height:25px;min-height:25px;padding:0;border:0;border-radius:5px;
+  background:transparent;color:var(--muted);font-size:16px
+}
+body:not(.desktop-canvas-layout) .sidebar-heading button:hover{background:var(--chrome-hover);color:var(--text)}
 body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{
-  padding:10px 10px 11px;border-bottom:1px solid color-mix(in srgb,var(--chrome-divider) 72%,transparent);
+  flex:none;min-width:0;padding:8px 9px 9px;
+  border-bottom:1px solid color-mix(in srgb,var(--chrome-divider) 62%,transparent)
 }
 body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2{
-  display:flex;align-items:center;gap:7px;margin-bottom:7px;color:var(--chrome-label);
-  font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  display:flex;align-items:center;gap:7px;margin:0 0 6px;color:var(--muted);
+  font-size:10px;line-height:1.3;font-weight:650;letter-spacing:.035em;text-transform:none
 }
 body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2::after{
-  content:"";height:1px;flex:1;background:color-mix(in srgb,var(--chrome-divider) 75%,transparent);
+  content:"";height:1px;flex:1;background:color-mix(in srgb,var(--chrome-divider) 78%,transparent)
 }
-body:not(.desktop-canvas-layout) .workbench-sidebar .selection-palette,
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands{
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;
+body:not(.desktop-canvas-layout) .workbench-sidebar .selection-palette{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 4px
 }
 body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button{
-  min-height:32px;height:32px;padding:5px 7px;border:1px solid transparent;border-radius:6px;
-  color:var(--muted);transition:background .12s,border-color .12s,color .12s,box-shadow .12s;
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;
+  width:100%;height:30px;min-height:30px;padding:4px 5px;border:1px solid transparent;
+  border-radius:5px;background:transparent;color:var(--muted);text-align:left;
+  transition:background .12s,border-color .12s,color .12s,box-shadow .12s
 }
-body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button svg{width:16px;height:16px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button span{font-size:11px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button:hover:not(:disabled){
-  background:var(--chrome-hover);border-color:var(--border);color:var(--text);
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button svg,
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-command-icon{
+  flex:0 0 15px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.65;
+  stroke-linecap:round;stroke-linejoin:round
 }
-body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button[aria-pressed=true]{
-  background:var(--chrome-active);border-color:color-mix(in srgb,var(--accent) 62%,var(--border));
-  color:var(--chrome-strong);box-shadow:inset 3px 0 var(--accent),0 2px 8px var(--chrome-shadow);
-}
-/* Text commands gain a small, consistent instrument glyph without removing
-   their labels. Static data attributes also make the first paint complete. */
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon],
-body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]{
-  justify-content:flex-start;gap:7px;text-align:left;
-}
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before,
-body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before{
-  content:attr(data-command-icon);display:inline-flex;align-items:center;justify-content:center;
-  flex:0 0 19px;min-width:19px;height:19px;border:1px solid color-mix(in srgb,var(--chrome-label) 48%,transparent);
-  border-radius:5px;color:var(--chrome-label);font-size:9px;line-height:1;font-weight:700;
-}
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
-body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi{
-  min-height:31px;padding:5px 7px;background:transparent;border:1px solid transparent;color:var(--text);
-}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button span{display:inline;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.2;letter-spacing:0}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button:hover:not(:disabled),
 body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:hover:not(:disabled),
-body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:hover:not(:disabled){
-  background:var(--chrome-hover);border-color:var(--border);
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry:hover:not(:disabled){
+  background:var(--chrome-hover);border-color:transparent;color:var(--text)
 }
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:disabled,
-body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:disabled,
-body:not(.desktop-canvas-layout) .workbench-sidebar .selection-actions button:disabled{
-  opacity:.72;color:var(--muted);filter:saturate(.55);
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button[aria-pressed=true],
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true]{
+  background:var(--chrome-active);border-color:color-mix(in srgb,var(--accent) 52%,var(--chrome-divider));
+  color:var(--chrome-strong);box-shadow:inset 2px 0 var(--accent)
 }
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:disabled::before{opacity:.7}
-body:not(.desktop-canvas-layout) .workbench-sidebar .input-card{
-  margin-top:7px;padding:7px 0 0;border-top:1px solid color-mix(in srgb,var(--chrome-divider) 80%,transparent);
-}
-body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]{
-  min-height:31px;padding:5px 7px;color:var(--muted);border-radius:6px;
-}
-body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results{
-  color:var(--text);box-shadow:none;background:transparent;
-}
-body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results[aria-expanded=true]{background:var(--chrome-active);box-shadow:inset 3px 0 var(--accent)}
-body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-research{padding-bottom:8px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more{margin-top:6px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view{padding-top:7px;padding-bottom:7px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection{padding:7px 10px 10px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection>p{color:var(--muted);font-size:9px}
-body:not(.desktop-canvas-layout) #viewport{background:var(--chrome-canvas);}
-body:not(.desktop-canvas-layout) #image-stage{box-shadow:0 0 0 1px var(--canvas-edge),0 18px 55px var(--chrome-shadow)}
-/* Preserve readable names in the collapsed icon rail while avoiding a
-   second visual hierarchy of boxed cards. */
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar{box-shadow:2px 0 12px var(--chrome-shadow)}
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2::after{display:none}
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before,
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before{border:0;font-size:11px}
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button[aria-pressed=true],
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent)}
-@media(max-width:900px){
-  body:not(.desktop-canvas-layout){--tools:152px}
-  body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{padding-left:7px;padding-right:7px}
-  body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button span{font-size:10px}
-}
-@media(max-width:760px){
-  body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before,
-  body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before{flex-basis:17px;min-width:17px}
-}
-
-/* Compact command pass: borderless glyphs and readable labels fit in two
-   columns at the default rail width without turning the sidebar into cards. */
-body:not(.desktop-canvas-layout){--tools:172px}
 body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands,
-body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 4px;min-width:0;
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:1px;min-width:0
 }
 body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
-body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button{
-  display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:31px;
-  height:31px;padding:4px 2px;gap:3px;border:0;border-radius:5px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1;
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-width:0;
+  height:29px;min-height:29px;padding:4px 5px;border:1px solid transparent;border-radius:5px;
+  background:transparent;color:var(--text);text-align:left;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:12px;line-height:1.2
 }
 body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before,
-body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before{
-  flex:0 0 12px;min-width:12px;width:12px;height:18px;
-  border:0;border-radius:0;background:transparent;box-shadow:none;
-  color:var(--chrome-label);font-size:13px;font-weight:500;line-height:18px;
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before,
+body:not(.desktop-canvas-layout) .workbench-sidebar button[data-command-icon]::before{content:none!important;display:none!important}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry .sidebar-command-icon{
+  flex:0 0 16px;width:16px;height:16px;color:var(--chrome-label)
 }
-/* FFT already says “FFT”; use a small spectral mark rather than repeating it. */
-body:not(.desktop-canvas-layout) .workbench-sidebar #fft::before{content:'✦';font-size:15px}
-body:not(.desktop-canvas-layout) .workbench-sidebar #open-cif-candidates::before{content:'◇';font-size:15px}
-body:not(.desktop-canvas-layout) .workbench-sidebar #live-fft,
-body:not(.desktop-canvas-layout) .workbench-sidebar #column-candidate-entry,
-body:not(.desktop-canvas-layout) .workbench-sidebar #view-statistics,
-body:not(.desktop-canvas-layout) .workbench-sidebar #calibration-entry,
-body:not(.desktop-canvas-layout) .workbench-sidebar #diffraction-tool-entry{
-  grid-column:auto;
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true] .sidebar-command-icon{color:var(--chrome-strong)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results[aria-expanded=true]{
+  background:var(--chrome-active);color:var(--chrome-strong);box-shadow:inset 2px 0 var(--accent)
 }
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands #view-statistics{font-size:11px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{
-  display:flex;align-items:center;justify-content:flex-start;gap:3px;padding-left:3px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+body:not(.desktop-canvas-layout) .workbench-sidebar #canvas-context{
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:0;
+  margin:6px 0 0;padding:7px 0 0;border:0;border-top:1px solid var(--chrome-divider);
+  border-radius:0;background:transparent
 }
-body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry::before{content:'⚙';width:12px;text-align:center;color:var(--chrome-label);font-size:12px}
-body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{
-  min-width:0;box-sizing:border-box;
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card-heading{color:var(--muted);font-size:9px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card .roi-current-label,
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control output{color:var(--chrome-label)}
+body:not(.desktop-canvas-layout) .workbench-sidebar #selection{display:none}
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control{width:100%;gap:8px;padding:4px 2px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control output{min-width:35px}
+body:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters{margin-top:4px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more{margin-top:4px;border:0}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary{
+  display:flex;align-items:center;gap:8px;min-height:29px;margin:0;padding:5px 5px;
+  border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);
+  font-size:11px;line-height:1.25
 }
-@container (max-width:160px){
-  body:not(.sidebar-collapsed):not(.desktop-canvas-layout) .workbench-sidebar .science-commands button{
-    padding-left:1px;padding-right:1px;gap:2px;font-size:10px;
-  }
-  body:not(.sidebar-collapsed):not(.desktop-canvas-layout) .workbench-sidebar .science-commands #view-statistics{font-size:10px}
-  body:not(.sidebar-collapsed):not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before{
-    flex-basis:10px;min-width:10px;width:10px;font-size:11px;
-  }
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary::after,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary::after{right:6px;top:3px;font-size:17px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-disclosure-icon{
+  flex:0 0 15px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round
 }
-/* Explicit collapsed geometry wins over the expanded rail rules above. */
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar{
-  width:var(--tools);min-width:0;overflow-x:hidden;
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary:hover,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary:hover,
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more[open]>summary,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu[open]>summary{background:var(--chrome-hover);color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more .wide-button{
+  min-height:29px;padding:5px 7px;white-space:normal;text-align:left
 }
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{
-  width:100%;min-width:0;padding:6px 4px;box-sizing:border-box;
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection{
+  flex:none;margin-top:auto;padding:7px 9px 9px;border-top:1px solid var(--chrome-divider)
 }
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2{display:none}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection>p{margin:5px 0 0;color:var(--muted);font-size:9px;line-height:1.35}
+body:not(.desktop-canvas-layout) .workbench-sidebar button:disabled{opacity:1;color:var(--muted);filter:none;cursor:not-allowed}
+
+/* The collapsed state is a true icon rail: no clipped command labels or stray text. */
+body.sidebar-collapsed:not(.desktop-canvas-layout) .canvas-tools.workbench-sidebar{
+  width:var(--tools);min-width:0;overflow-x:hidden;box-shadow:none
+}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-heading{justify-content:center;padding:5px 3px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-heading>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #canvas-context,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more{display:none}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{width:100%;padding:5px 3px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .selection-palette,
 body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands,
 body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands,
 body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view .secondary-tools{
-  display:flex;flex-direction:column;gap:3px;min-width:0;
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0
 }
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button,
 body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button{
-  width:100%;min-width:0;height:30px;min-height:30px;padding:4px 0;
-  justify-content:center;overflow:visible;
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{
+  display:flex;align-items:center;justify-content:center;width:100%;height:30px;min-height:30px;
+  padding:3px 0;gap:0;border-color:transparent;text-align:center;overflow:hidden
 }
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar button[data-command-icon]::before{
-  flex:0 0 auto;min-width:0;width:auto;height:auto;border:0;padding:0;
-  font-size:14px;line-height:1;
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry>span{display:none}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button svg,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-command-icon{flex:none;width:17px;height:17px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before{display:none!important}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view{padding-bottom:5px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters{margin:0}
+
+@media(max-height:700px){
+  body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{padding-top:6px;padding-bottom:7px}
+  body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
+  body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button,
+  body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,
+  body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+  body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{height:27px;min-height:27px}
 }
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #fft::before{content:'✦'}
-body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection{padding:6px 3px;min-width:0}
