@@ -1,0 +1,2 @@
+# Isolated Chromium browser smoke for public synthetic UI fixtures.
+playwright==1.55.0

@@ -74,6 +74,16 @@ Other operating systems, browser gestures, native desktop and algorithms not
 covered by this smoke remain experimental for this release gate. The workflow
 configuration is not itself proof that a run has passed.
 
+For this PR update, GitHub reported that `main` requires the `CI scope gate` and
+`F3b scope gate` status checks and enforces those branch rules for administrators;
+the repository/inherited-ruleset query returned no rulesets. The branch
+protection response did not report required pull-request reviews, and tag
+protection was not verified. These settings do not establish a pre-publication
+release gate: this workflow only runs after a tag push or Release event. Do not
+claim it prevents an unverified release; maintainers still need to require the
+exact candidate's passing checks before publishing and separately verify any
+tag/release protections they rely on.
+
 ## What is and is not proven
 
 The smoke proves one current public path: a generated float32 TIFF is opened,
