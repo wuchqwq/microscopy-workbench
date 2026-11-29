@@ -86,6 +86,7 @@ class WorkflowTests(unittest.TestCase):
         browser = quick["ui-responsive-browser"]
         self.assertIn("npm run test:ui-responsive", browser)
         self.assertIn("python -m playwright install --with-deps chromium", browser)
+        self.assertIn("runs-on: ubuntu-24.04", browser)
         package = json.loads((ROOT / "package.json").read_text())
         self.assertIn("dist/tests/theme-controls-ui.test.mjs", package["scripts"]["test"])
         self.assertEqual(package["scripts"]["test:ui-responsive"], "bash tests/run-ui-responsive-smoke.sh")

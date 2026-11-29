@@ -100,7 +100,8 @@ jobs:
     name: Synthetic Chromium responsive UI smoke
     needs: changes
     if: needs.changes.outputs.run_node == 'true'
-    runs-on: ubuntu-latest
+    # Playwright 1.55 does not support the Ubuntu 26.04 image now behind ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
