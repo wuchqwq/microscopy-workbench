@@ -21,14 +21,24 @@ function harness(environment={innerWidth:1280}){
  return {elements,classes,styles};
 }
 
+function sidebarMarkup(html){
+ const match=html.match(/<nav\b[^>]*class="[^"]*\bworkbench-sidebar\b[^"]*"[^>]*>[\s\S]*?<\/nav>/);
+ assert.ok(match,'sidebar navigation remains present');
+ return match[0];
+}
+
 test('sidebar width, collapse, keyboard and pointer resizing remain layout-only',()=>{
  const {elements,classes,styles}=harness();
  const toggle=elements.get('toggle-sidebar'),resizer=elements.get('sidebar-resizer');
  assert.equal(styles.get('--tools'),'172px');
  assert.equal(toggle.attrs.get('aria-expanded'),'true');
+ assert.equal(toggle.attrs.get('aria-label'),'折叠工具栏');
+ assert.equal(toggle.title,'折叠为图标栏');
  toggle.onclick();
  assert.equal(styles.get('--tools'),'46px');
  assert.equal(toggle.attrs.get('aria-expanded'),'false');
+ assert.equal(toggle.attrs.get('aria-label'),'展开工具栏');
+ assert.equal(toggle.title,'展开工具名称');
  assert.equal(resizer.attrs.get('aria-valuetext'),'图标栏');
  assert.equal(classes.has('sidebar-collapsed'),true);
  toggle.onclick();
@@ -76,6 +86,41 @@ test('narrow viewports start collapsed and resize automatically until the user c
  environment.innerWidth=1000;listeners.get('resize')();
  environment.innerWidth=700;listeners.get('resize')();
  assert.equal(styles.get('--tools'),'172px');
+});
+
+test('stable sidebar buttons retain their IDs and baseline disabled states',()=>{
+ const html=readFileSync(new URL('../ui/image-panel/index.html',import.meta.url),'utf8');
+ const sidebar=sidebarMarkup(html);
+ const expectedDisabled=new Set(['delete-roi','compare-fft-source','agent-continue']);
+ const expectedIds=[
+  'toggle-sidebar','desktop-scan-position','desktop-tools-toggle','fit','apply-roi','add-roi','select-roi','delete-roi',
+  'compare-fft-source','fft','live-fft','roi-statistics','view-statistics','line-profile','column-candidate-entry',
+  'open-science-parameters','length-tool-entry','angle-tool-entry','calibration-entry','diffraction-tool-entry',
+  'open-cif-candidates','open-results','open-input-context','gpa-entry','open-research-continuation',
+  'stem-canvas-rectangle','stem-canvas-point','stem-canvas-target','stem-canvas-reference','stem-canvas-expected',
+  'stem-canvas-clear','open-local-question','toggle-properties','toggle-settings','agent-continue','share'
+ ];
+ const tags=new Map();
+ for(const match of sidebar.matchAll(/<button\b[^>]*\bid="([^"]+)"[^>]*>/g))tags.set(match[1],match[0]);
+ for(const id of expectedIds){
+  const tag=tags.get(id);
+  assert.ok(tag,`sidebar button #${id} remains present`);
+  assert.equal(/\bdisabled(?:\s|=|>)/.test(tag),expectedDisabled.has(id),`#${id} disabled baseline`);
+ }
+});
+
+test('sidebar buttons retain a usable accessible name and visible label text',()=>{
+ const html=readFileSync(new URL('../ui/image-panel/index.html',import.meta.url),'utf8');
+ const sidebar=sidebarMarkup(html);
+ for(const match of sidebar.matchAll(/<button\b([^>]*)\bid="([^"]+)"([^>]*)>([\s\S]*?)<\/button>/g)){
+  const [,before,id,after,body]=match;
+  const attributes=before+after;
+  const visible=body.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/&[^;]+;/g,' ').trim();
+  const explicitName=(attributes.match(/\baria-label="([^"]+)"/)||[])[1];
+  const accessible=explicitName||visible;
+  assert.ok(accessible,`#${id} has an accessible name`);
+  assert.ok(visible||explicitName,`#${id} retains necessary visible text or an explicit accessible name`);
+ }
 });
 
 test('icon controls show useful hover details without losing accessible names',()=>{
