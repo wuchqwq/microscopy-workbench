@@ -29,7 +29,13 @@ synthetic TIFF is generated for the example.
 For the current public image trial, ordinary canonical local run directories
 are supported; no developer-volume pathname is required. The exact public
 array/full-image restriction, original gate, native preview and separate send
-confirmation remain unchanged. AI requires the separately installed official
+confirmation remain unchanged.
+
+The application uses the Micrograph badge from `assets/macos/Micrograph.icns`
+(regenerate it with Pillow and `assets/macos/render_icon.py`). The native
+Open Image picker can select TIFF and DM3/DM4. Direct DigitalMicrograph reading
+still requires the optional decoder in the image Python environment; the
+ordinary TIFF-only dependency set does not install it. AI requires the separately installed official
 ChatGPT client with the user's existing login; it is not bundled or auto-signed-in.
 
 A local build and ad-hoc signature are not clean-machine installation, native

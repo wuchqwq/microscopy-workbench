@@ -29,6 +29,17 @@ test('desktop path arguments preserve Chinese, spaces, quotes and metacharacters
   assert.equal(parsed.node,process.execPath);assert.equal(parsed.source,source);assert.deepEqual(researcherArguments(parsed),['--workspace',workspace,'--python',python,'--source',source,'--frame','2']);
  }finally{rmSync(working,{recursive:true,force:true});}
 });
+test('desktop image chooser and launcher share the TIFF and DigitalMicrograph formats',()=>{
+ assert.deepEqual(desktopContracts.DESKTOP_IMAGE_EXTENSIONS,['tif','tiff','dm3','dm4']);
+ const source=readFileSync(path.join(root,'tools/desktop_main.mjs'),'utf8');
+ assert.equal([...source.matchAll(/selectFile\('打开只读原始图像', DESKTOP_IMAGE_EXTENSIONS\)/g)].length,2);
+ const working=mkdtempSync(path.join(tmpdir(),'mwb-dm-choices-'));
+ try{for(const ext of ['tiff','DM3','dm4']){const input=path.join(working,'test.'+ext);writeFileSync(input,'fixture');
+  assert.equal(readDesktopOptions(['--source',input],process.execPath).source,input);}
+  const invalid=path.join(working,'test.png');writeFileSync(invalid,'fixture');
+  assert.throws(()=>readDesktopOptions(['--source',invalid],process.execPath),/TIFF, DM3 or DM4/);
+ }finally{rmSync(working,{recursive:true,force:true});}
+});
 test('desktop launch rejects ambiguous selectors and unapproved options',()=>{
  for(const args of [['--node','relative'],['--workspace','relative'],['--python',process.execPath,'--python',process.execPath],['--frame','0'],['--frame','1.1'],['--dataset','65'],['--source',process.execPath,'--shell','powershell'],['--plane-axes','0,0','--plane-indices','*,*'],['--plane-axes','0,1','--plane-indices','0,*'],['--component','guess']])assert.throws(()=>readDesktopOptions(args,process.execPath),undefined,JSON.stringify(args));
 });
@@ -104,7 +115,7 @@ test('native open validates the owned main frame, serializes pickers, selects im
  const settle=async()=>{for(let i=0;i<24;i++)await Promise.resolve();};await settle();const owner={sender:owned.webContents,senderFrame:owned.webContents.mainFrame},original=owned;
  for(const event of [{sender:{},senderFrame:owner.senderFrame},{sender:owner.sender,senderFrame:{}}])ipcMain.emit('mwb:open-image',event);
  ipcMain.emit('mwb:open-image',owner,{path:'/not-admitted'});assert.equal(pickers.length,0);
- ipcMain.emit('mwb:open-image',owner);ipcMain.emit('mwb:open-image',owner);assert.equal(pickers.length,1);assert.match(pickers[0].options.title,/只读原始图像/);assert.deepEqual([...pickers[0].options.properties],['openFile']);pickers[0].resolve({canceled:true,filePaths:[]});await settle();assert.equal(owned,original);assert.equal(original.destroyed,false);
+ ipcMain.emit('mwb:open-image',owner);ipcMain.emit('mwb:open-image',owner);assert.equal(pickers.length,1);assert.match(pickers[0].options.title,/只读原始图像/);assert.deepEqual([...pickers[0].options.properties],['openFile']);assert.deepEqual([...pickers[0].options.filters[0].extensions],['tif','tiff','dm3','dm4']);pickers[0].resolve({canceled:true,filePaths:[]});await settle();assert.equal(owned,original);assert.equal(original.destroyed,false);
  ipcMain.emit('mwb:open-image',owner);pickers[1].resolve({canceled:false,filePaths:[config.source]});await settle();assert.equal(pickers.length,3);assert.match(pickers[2].options.title,/分析结果.*工作区/);assert.ok(pickers[2].options.properties.includes('openDirectory'));pickers[2].resolve({canceled:true,filePaths:[]});await settle();assert.equal(original.destroyed,false);assert.equal(closeCount,0);
  ipcMain.emit('mwb:open-image',owner);pickers[3].resolve({canceled:false,filePaths:[config.source]});await settle();pickers[4].resolve({canceled:false,filePaths:[root]});await settle();assert.equal(backendCount,1);assert.equal(closeCount,0);assert.equal(original.destroyed,false);assert.ok(reports.some(r=>/Unapplied question/.test(r.detail??'')));
  assert.equal(await ipcMain.invoke('mwb:choose-scan-file',{...owner,senderFrame:{}}),null);
