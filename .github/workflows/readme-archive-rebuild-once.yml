@@ -1,0 +1,28 @@
+name: Regenerate Skills archive for README PR
+on:
+  push:
+    branches: [docs/readme-archive-build-20261130]
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '3aa1f770c1284862c9a02264b507dd9b22793c91'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Regenerate exact archive and update the documentation branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '3aa1f770c1284862c9a02264b507dd9b22793c91'
+          python tools/build_skills_npm.py
+          python tools/build_skills_npm.py --check
+          test "$(git diff --name-only)" = 'packages/skills/microscopy-scientific-skills.tgz'
+          git add -- packages/skills/microscopy-scientific-skills.tgz
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: regenerate the Skills archive for README changes'
+          git push origin HEAD:refs/heads/docs/chinese-first-readme-20261130
