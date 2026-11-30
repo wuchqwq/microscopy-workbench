@@ -16,7 +16,8 @@ import sys
 GROUPS = ("node", "client", "images", "spatial", "active", "gpa", "topology",
           "integration", "crystal", "compat", "boundary")
 QUICK_JOBS = {
-    "node-smoke": "node", "client-setup": "client", "dm4-reader": "images",
+    "node-smoke": "node", "ui-responsive-browser": "node",
+    "client-setup": "client", "dm4-reader": "images",
     "spatial-evidence": "spatial", "active-analysis": "active",
     "classical-gpa": "gpa", "projected-topology": "topology",
     "f4-gpa-integration": "integration", "projected-twin": "crystal",
@@ -26,6 +27,7 @@ F3B_JOBS = {"actual-diffsims-mcp": "crystal"}
 
 # Tests with opt-in execution, or not included in the regular Node suite.
 SPECIAL_TESTS = {
+    "tests/golden-path-smoke.mjs": {"node", "boundary"},
     "tests/compiled-baseline-compat.test.mjs": {"node", "compat"},
     "tests/runtime-transport-parity.test.mjs": {"node", "compat"},
     "tests/f4-gpa-integration.test.mjs": {"node", "gpa", "integration", "boundary"},

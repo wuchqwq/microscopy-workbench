@@ -98,9 +98,13 @@ def main():
     required = {'numpy', 'scipy', 'pillow', 'tifffile'}
     if not required.issubset({c['name'].lower() for c in components}):
         raise ValueError('Image runtime needs numpy, scipy, Pillow and tifffile')
+    app_icon = Path(__file__).resolve().parents[1] / 'assets/macos/Micrograph.icns'
+    if not app_icon.is_file() or app_icon.read_bytes()[:4] != b'icns':
+        raise ValueError('Missing branded macOS app icon: ' + str(app_icon))
     app_info = plistlib.loads((electron/'Contents/Info.plist').read_bytes())
     version = json.loads((runtime/'package.json').read_text())['version']
     shutil.copytree(electron, output, symlinks=True)
+    copy(app_icon, output/'Contents/Resources'/app_icon.name)
     app = output/'Contents/Resources/app'
     app.mkdir()
     target_runtime = app/'runtime'
@@ -168,12 +172,15 @@ def main():
         suffix = '' if file == output/'Contents/Info.plist' else '.helper.' + file.parents[1].stem.lower().replace(' ', '-').replace('(', '').replace(')', '')
         info['CFBundleIdentifier'] = args.bundle_id + suffix
         if not suffix:
+            info.pop('CFBundleIconName', None)
+            info['CFBundleIconFile'] = app_icon.name
             info['CFBundleName'] = args.product_name
             info['CFBundleDisplayName'] = args.product_name
             info['CFBundleShortVersionString'] = version
             info['CFBundleVersion'] = version
         file.write_bytes(plistlib.dumps(info))
     build = {'format': 1, 'kind': 'LOCAL_UNRELEASED_CANDIDATE', 'architecture': 'arm64', 'version': version, 'electron_version': app_info.get('CFBundleShortVersionString'), 'node_binary_sha256': digest(node_target/'bin/node'), 'python_binary_sha256': digest(python_target/'bin/python3.13'), 'components': components, 'real_model_requires': 'Separately installed official ChatGPT app/client with existing user login. No auth/client credentials bundled.', 'gui_acceptance': 'NOT_TESTED', 'clean_mac_acceptance': 'NOT_TESTED', 'developer_id_signing_notarization': 'NOT_DONE', 'rosettasciio_notice': 'Optional GPL-3.0-or-later decoder is included if present in the explicit scientific environment; licenses retained. No public release has been made.'}
+    build['icon_sha256'] = digest(app_icon)
     if materials is not None:
         build['third_party_materials'] = {'path': 'THIRD_PARTY_NOTICES/structure-runtime', 'files': len(material_hashes), 'inventory': 'THIRD_PARTY_NOTICES/structure-runtime-SHA256.json', 'project_license_scope': 'MIT applies to project code; third-party components retain their own licenses and corresponding-source notices. No public release.'}
     if args.build_label:

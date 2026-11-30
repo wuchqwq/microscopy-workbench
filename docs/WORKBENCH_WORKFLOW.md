@@ -2,7 +2,7 @@
 
 [English](WORKBENCH_WORKFLOW.md) · [简体中文](WORKBENCH_WORKFLOW.zh-CN.md) · [Project overview](../README.md)
 
-This guide describes the working relationship between the researcher, an optional AI Agent and the scientific provider. It follows merged main [c69424ac](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485). It is a usage guide, not a new experiment or acceptance report.
+This guide describes the working relationship between the researcher, an optional AI Agent and the scientific provider. It is aligned to the verified main baseline [9d980e5b991b531d14cd9dc7a835ac97f56bb493](https://github.com/wuchqwq/microscopy-workbench/commit/9d980e5b991b531d14cd9dc7a835ac97f56bb493), checked on 2026-11-29. Earlier [c69424ac](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485) is cited only as a historical snapshot. This is a usage guide, not a new experiment or acceptance report.
 
 ## Roles
 

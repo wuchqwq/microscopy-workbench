@@ -25,7 +25,10 @@ class WorkflowTests(unittest.TestCase):
     def test_all_work_jobs_are_in_gate_with_correct_condition(self):
         for suite, mapping, gate in (("quick", QUICK_JOBS, "ci-gate"), ("f3b", F3B_JOBS, "f3b-gate")):
             with self.subTest(suite=suite):
-                actual = jobs(self.texts[suite])
+                text = self.texts[suite]
+                job_names = re.findall(r"^  ([a-z][a-z0-9-]*):\n", text.split("jobs:\n", 1)[1], re.M)
+                self.assertEqual(len(job_names), len(set(job_names)), "duplicate workflow job name")
+                actual = jobs(text)
                 self.assertEqual(set(actual), {"changes", gate, *mapping})
                 for job, group in mapping.items():
                     self.assertIn("    needs: changes\n", actual[job])
@@ -76,6 +79,17 @@ class WorkflowTests(unittest.TestCase):
         f3b = jobs(self.texts["f3b"])["actual-diffsims-mcp"]
         for command in ("test_site_occupancy.py", "npm run test:twin", "npm run test:general-crystal", "npm run test:manual-crystal"):
             self.assertIn(command, f3b)
+
+    def test_synthetic_browser_smoke_and_theme_test_are_wired(self):
+        import json
+        quick = jobs(self.texts["quick"])
+        browser = quick["ui-responsive-browser"]
+        self.assertIn("npm run test:ui-responsive", browser)
+        self.assertIn("python -m playwright install --with-deps chromium", browser)
+        self.assertIn("runs-on: ubuntu-24.04", browser)
+        package = json.loads((ROOT / "package.json").read_text())
+        self.assertIn("dist/tests/theme-controls-ui.test.mjs", package["scripts"]["test"])
+        self.assertEqual(package["scripts"]["test:ui-responsive"], "bash tests/run-ui-responsive-smoke.sh")
 
     def test_classifier_and_gate_regressions_always_run(self):
         self.assertIn("-p 'ci_*_test.py'", jobs(self.texts["quick"])["changes"])

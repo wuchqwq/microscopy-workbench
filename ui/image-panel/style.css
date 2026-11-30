@@ -381,3 +381,542 @@ body{height:100vh;display:flex;flex-direction:column}.workbench-header{flex-shri
 #tone-gradient{position:relative}#tone-dialog #tone-mid-position{position:absolute;inset:0;width:100%;height:36px;padding:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:ew-resize}#tone-mid-position::-webkit-slider-runnable-track{height:36px;background:transparent}#tone-mid-position::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:36px;border:3px solid white;border-radius:4px;background:#444;box-shadow:0 0 0 1px #222}#tone-dialog input[type=color]:disabled{opacity:.35;cursor:default}#tone-dialog [hidden]{display:none!important}
 
 #tone-dialog #tone-preview{position:static;inset:auto;max-width:100%;touch-action:auto;box-sizing:border-box}
+
+
+/* Image-first visual pass: restrained hierarchy, calmer chrome, preserved contracts. */
+:root{
+  --surface:#17212a;
+  --surface-raised:#1b2731;
+  --surface-soft:#202f39;
+  --canvas:#090f15;
+  --canvas-edge:#334955;
+  --border:#2d3e49;
+  --border-strong:#405866;
+  --muted:#91a6b3;
+  --text:#e0eaee;
+  --accent:#86d3d2;
+  --accent-soft:#214149;
+  --header:46px;
+}
+body{background:var(--canvas);color:var(--text)}
+button,input,select,textarea{border-radius:5px}
+button{background:#24323d;border-color:#354955;color:var(--text);min-height:30px}
+button:hover{background:#2c414d;border-color:#56717d}
+button:active{background:#365461}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 3px #0d171dcc
+}
+.primary-button{background:#d8e9e9;border-color:#d8e9e9;color:#142b32}
+.primary-button:hover{background:#f0f8f7;border-color:#f0f8f7}
+.accent-button,.canvas-contextbar #open-statistics-history{background:var(--accent-soft);border-color:#4e858b;color:#dbf3f1}
+.workbench-header{background:#151e27;border-bottom-color:#2b3c47;box-shadow:0 1px 0 #0004;padding-left:14px;padding-right:14px}
+.brand-mark{color:var(--accent)}
+.source-badge{background:#1d3038;border-color:#45626b;color:#b7d9dc}
+#source-name{color:#e4edf0}
+.workspace-save-group>span,.image-identity,.save-indicator{color:#94aab5}
+.workbench{background:var(--canvas)}
+.canvas-tools.workbench-sidebar{background:#17222b;border-right-color:#324651}
+.sidebar-heading{background:#192631;border-bottom-color:#344b57;color:#8faeb8}
+.sidebar-group{border-bottom-color:#2a3d48}
+.workbench-sidebar .sidebar-group h2{color:#9dbbc1;letter-spacing:.11em}
+.workbench-sidebar .tool-button{color:#a9bbc3}
+.workbench-sidebar .tool-button:hover{background:#223641;color:#dbeceb}
+.workbench-sidebar .tool-button[aria-pressed=true]{background:#204149;border-color:#4c8589;color:#e2f6f3;box-shadow:inset 2px 0 var(--accent)}
+.workbench-sidebar .science-commands button{background:#1d2b35;border-color:#304752;color:#c8d8dc}
+.workbench-sidebar .science-commands button:hover{background:#29434d;border-color:#527581}
+.workbench-sidebar .result-commands #open-results{background:#203b44;border-color:#4b7981;color:#e0f2f2}
+.workbench-sidebar .input-card{background:#132029;border-color:#2d4652}
+.workbench-sidebar .input-card .roi-current-label{color:#c5d9dd}
+.workbench-sidebar .zoom-control output{color:#b6d4d7}
+.workbench-sidebar .wide-button{background:#1b2b35;border-color:#354f5b}
+.workbench-sidebar .sidebar-connection{border-top-color:#314651}
+.canvas-area{background:var(--canvas)}
+#viewport{background:#070c11;background-image:radial-gradient(ellipse at center,#17222a 0%,#0c141c 58%,#070c11 100%)}
+#image-stage{box-shadow:0 0 0 1px var(--canvas-edge),0 14px 70px #0009}
+.canvas-contextbar{background:#17232d;border-bottom-color:#344a56}
+.canvas-contextbar .view-navigation{color:#b5c8ce}
+.canvas-contextbar #view-current{color:#b8cdd2}
+.canvas-menu>summary{background:#1c2c36;border-color:#3b535e;color:#cfdee1}
+.canvas-menu>summary:hover,.canvas-menu[open]>summary{background:#253e48;border-color:#59818a}
+.canvas-menu-content{background:#1b2b35;border-color:#46616c;box-shadow:0 12px 30px #000a}
+.canvas-context{background:#17232d;border-top-color:#334a56;border-bottom-color:#2d414c}
+.canvas-context #selection{color:#a6bbc2}
+.canvas-context .roi-current-label{color:#c2d7da}
+.canvas-context .selection-actions button{background:#22343e;border-color:#3a5662}
+.canvas-footer{background:#111a22;border-top-color:#2e444f;color:#b8ccd1}
+#message{color:#c1d5d9}
+#draft-status{color:#91aab2}
+#roi-coordinate-readout{color:#b7d5d8!important}
+.window-desktop{background:#080e14}
+.image-window{border-color:#3c5561;background:#101a22;box-shadow:0 6px 24px #0008}
+.image-window.active-image-window{border-color:#83d2d2;box-shadow:0 0 0 1px #83d2d255,0 8px 28px #0009}
+.image-window-titlebar{background:#1e303a;border-bottom:1px solid #38515d}
+.image-window-status,.image-window-input-status{color:#b2c9cf}
+.image-window-body{background:#091118}
+.measurement-workspace{background:#17232d;border-top-color:#405761}
+.measurement-workspace>summary{background:#1a2933;color:#d0e0e3}
+.workspace-hint{color:#91a9b2}
+.measurement-content{background:#17232d}
+.results-tabs{background:#17232d;border-bottom:1px solid #334a55}
+.results-tabs [aria-selected=true]{background:#254b54;border-color:#6db5be;color:#e5f5f4}
+.results-scroll th{background:#223641;color:#b2cbd1}
+.results-scroll td{border-bottom-color:#2d424d}
+.results-scroll tr:hover{background:#243d47}
+.results-scroll tr[aria-selected=true]{background:#28515a;box-shadow:inset 3px 0 #8ae3df}
+.properties-panel,.research-panel{background:#18252f;border-color:#3a515c}
+.inspector-heading{background:#1c2b35f5;border-bottom-color:#3b535e}
+.properties-panel section,.research-panel section,.inspector-group{border-bottom-color:#304550}
+.properties-panel input:not([type=checkbox]),.properties-panel select,.properties-panel textarea,.research-panel textarea{background:#101b23;border-color:#3a5360;color:#e1ecee}
+summary{color:#c0d0d5}
+summary:hover{background:#1d3039}
+details[open]>summary{color:#e1f0f1}
+.help-text,.properties-panel p,.research-panel p{color:#99adb6}
+.pending-notice{background:#302b22f5;border-color:#806b46;box-shadow:0 8px 25px #0007}
+#sidebar-resizer:hover,#sidebar-resizer:focus-visible{background:#86d3d255}
+
+/* Keep the image dominant on compact desktop widths without removing controls. */
+@media(max-width:900px){
+  :root{--tools:132px}
+  .workbench-sidebar .sidebar-group{padding:7px 7px 8px}
+  .workbench-sidebar .science-commands button{font-size:12px}
+  .canvas-contextbar{padding-left:8px;padding-right:8px}
+}
+@media(max-width:760px){
+  :root{--tools:118px;--header:44px}
+  .workbench-header{padding-left:7px;padding-right:7px}
+  .workbench-sidebar .sidebar-group{padding-left:5px;padding-right:5px}
+  .workbench-sidebar .tool-button{padding-left:4px;padding-right:4px;gap:4px}
+  .workbench-sidebar .tool-button span{font-size:12px}
+  .workbench-sidebar .tool-button svg{width:13px;height:13px}
+  .workbench-sidebar .science-commands{grid-template-columns:1fr}
+  .workbench-sidebar .science-commands button{min-height:25px;padding:4px 6px}
+  .workbench-sidebar .measurement-entries{grid-template-columns:1fr 1fr}
+  .canvas-context{padding-left:7px;padding-right:7px}
+  .canvas-footer{padding-left:7px;padding-right:7px}
+  .canvas-footer #message{font-size:11px}
+}
+/* Compact layouts keep critical state/actions visible and readable. */
+.workbench-header{height:auto;flex-wrap:wrap}
+.workbench-header #workspace-save-status{max-width:none;overflow:visible;text-overflow:clip;white-space:normal;font-size:12px;line-height:1.3}
+.workbench-header .workspace-save-group button:not(#workspace-save){width:auto;height:auto;min-height:32px;padding:6px 9px}
+@media(max-width:1100px){
+  .desktop-canvas-layout .workbench-header{flex-wrap:wrap}
+  .workbench-header .workspace-save-group{order:5;width:100%;flex:0 0 100%;flex-wrap:wrap;padding:3px 0}
+  .workbench-header .export-button{display:inline-flex}
+  .workbench-sidebar .science-commands button{font-size:12px}
+}
+@media(max-width:800px){
+  .workbench-header #workspace-save-status{display:inline-block}
+  .workbench-header .workspace-save-group>span{max-width:none;flex:1 1 220px}
+  .workbench-sidebar .tool-button span{font-size:12px;line-height:1.25}
+  .workbench-sidebar .science-commands button{font-size:12px}
+  .canvas-footer{max-height:none;min-height:38px}
+  .canvas-footer .status-copy{flex-wrap:wrap;white-space:normal}
+  .canvas-footer #message{font-size:11px;white-space:normal;overflow-wrap:anywhere;overflow:visible}
+}
+@media(max-height:650px){
+  .workbench-sidebar .sidebar-group{padding-top:5px;padding-bottom:5px}
+  .workbench-sidebar .sidebar-group h2{margin-bottom:4px}
+  .canvas-contextbar{min-height:34px}
+}
+
+/* Image-first sidebar: a quiet instrument palette, with secondary research
+   tools disclosed on demand. These rules are for the vertical web layout;
+   the desktop toolstrip retains its own layout. */
+body:not(.desktop-canvas-layout){--tools:172px}
+body:not(.desktop-canvas-layout) .workbench-sidebar{
+  background:#17212a;border-right:1px solid #30404c;scrollbar-width:thin;scrollbar-color:#455c69 transparent;
+}
+body:not(.desktop-canvas-layout) .sidebar-heading{
+  position:sticky;top:0;z-index:2;min-height:38px;padding:4px 10px 4px 12px;
+  background:#17212a;border-bottom:1px solid #30404c;color:#b0c3cd;font-size:11px;font-weight:600;letter-spacing:.04em;
+}
+body:not(.desktop-canvas-layout) .sidebar-heading button{color:#91a9b6;border-radius:5px}
+body:not(.desktop-canvas-layout) .sidebar-heading button:hover{background:#293b46;color:#e2f2f4}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{
+  margin:0;padding:12px 10px;border-bottom:1px solid #293b46;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2{
+  margin:0 0 8px;color:#8da9b5;font-size:10px;line-height:1.3;letter-spacing:.08em;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .selection-palette,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button{
+  height:30px;min-height:30px;padding:5px 7px;gap:6px;color:#bbcbd3;border:1px solid transparent;border-radius:5px;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button svg{width:15px;height:15px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button span{font-size:11px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button:hover{background:#263945;border-color:#36515e}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button[aria-pressed=true]{background:#25454b;border-color:#4b777c;color:#c8f2ef;box-shadow:inset 2px 0 #7bc9c6}
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control{margin:9px 1px 3px;gap:7px;width:calc(100% - 2px)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control output{font-size:10px;color:#a4bbc5}
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button{
+  min-height:29px;padding:5px 6px;background:#202e38;border:1px solid #314650;border-radius:5px;color:#c8d7de;font-size:11px;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:hover:not(:disabled){background:#2c424d;border-color:#56717c}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true]{background:#285059;border-color:#7bc4ce;color:#e1faff}
+body:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters{padding:7px 3px 2px;color:#9bbbc6;font-size:11px!important}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card{margin-top:6px;color:#93aab5}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card .roi-current-label{font-size:10px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands{gap:4px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>.wide-button{
+  justify-content:flex-start;width:100%;margin:0;padding:6px 8px;min-height:29px;text-align:left;
+  background:transparent;border:1px solid transparent;border-radius:5px;color:#bed0d9;font-size:11px;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results{background:#243b45;border-color:#395866;color:#e2eef1}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button:hover,
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>.wide-button:hover{background:#293d49;border-color:#435f70}
+body:not(.desktop-canvas-layout) .sidebar-more{margin-top:5px;border-top:1px solid #293b46;padding-top:4px}
+body:not(.desktop-canvas-layout) .sidebar-more>summary,
+body:not(.desktop-canvas-layout) #stem-canvas-controls>summary{padding:7px 23px 7px 8px;color:#9db5c0;font-size:11px;border-radius:5px}
+body:not(.desktop-canvas-layout) .sidebar-more>summary:hover,
+body:not(.desktop-canvas-layout) #stem-canvas-controls>summary:hover{background:#263945}
+body:not(.desktop-canvas-layout) .sidebar-more>summary::after,
+body:not(.desktop-canvas-layout) #stem-canvas-controls>summary::after{top:3px;right:8px;font-size:16px}
+body:not(.desktop-canvas-layout) #stem-canvas-controls p{font-size:10px;line-height:1.5;color:#9db1ba;overflow-wrap:anywhere}
+body:not(.desktop-canvas-layout) #stem-canvas-controls button{margin:2px;padding:5px;font-size:10px;white-space:normal}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view{padding-top:8px;padding-bottom:8px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view .tool-button{justify-content:center}
+body:not(.desktop-canvas-layout) .sidebar-connection{padding:8px 10px 12px;border:0;margin-top:0}
+body:not(.desktop-canvas-layout) .sidebar-connection>p{line-height:1.4}
+/* All commands retain a compact representation and accessible name in icon mode. */
+body.sidebar-collapsed:not(.desktop-canvas-layout) .sidebar-heading{justify-content:center;padding:4px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{padding:7px 4px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .selection-palette,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view .secondary-tools{display:flex;flex-direction:column;gap:4px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button{justify-content:center;padding:5px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button span{display:none}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar button[data-command-icon]{justify-content:center;padding:5px 1px;font-size:0!important}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar button[data-command-icon]::before{display:inline;font-size:11px;line-height:1}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .sidebar-more>summary,
+body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls>summary{font-size:0;text-align:center;padding:6px 0}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .sidebar-more>summary::before{content:'···';font-size:17px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls>summary::before{content:'ST';font-size:10px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .sidebar-more>summary::after,
+body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls>summary::after,
+body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls p{display:none}
+body.sidebar-collapsed:not(.desktop-canvas-layout) #stem-canvas-controls button{display:flex;width:100%;margin:3px 0}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .sidebar-connection{padding:6px 3px}
+/* Quiet controls: keep the canvas visually dominant and use hover for detail. */
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+body:not(.desktop-canvas-layout) .workbench-sidebar .selection-actions button{
+  background:transparent;border-color:transparent;color:#b6c9d1;box-shadow:none;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar .selection-actions button:hover:not(:disabled){
+  background:#263945;border-color:transparent;color:#e0eff1;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true]{
+  background:#25454b;border-color:transparent;color:#d5f0ed;box-shadow:inset 2px 0 #7bc9c6;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card{
+  padding:4px 0 0;border:0;border-top:1px solid #293b46;border-radius:0;background:transparent;gap:4px;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results{
+  background:transparent;border-color:transparent;color:#dcebed;box-shadow:inset 2px 0 #6faeb2;
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results:hover{
+  background:#263945;border-color:transparent;
+}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar button[data-command-icon]{
+  min-width:32px;min-height:32px;border-radius:7px;
+}
+/* Desktop already discloses the complete tool group in one step. */
+.desktop-canvas-layout #sidebar-more>summary{display:none}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters{font-size:0!important}
+/* Theme the instrument chrome only: image pixels and annotation colors stay untouched. */
+body {
+  --surface:#292c2f; --surface-raised:#313538; --surface-soft:#383d3f;
+  --canvas:#1b1d1f; --canvas-edge:#5b5e5a; --border:#444a49; --border-strong:#5a625f;
+  --text:#e7e9e5; --muted:#b4bcb6; --accent:#a3c7b6; --accent-soft:#385048;
+  --chrome-header:#25282a; --chrome-sidebar:#292c2d; --chrome-heading:#2b2f30;
+  --chrome-input:#222627; --chrome-hover:#3b4340; --chrome-divider:#414745;
+  --chrome-label:#c4cec7; --chrome-strong:#edf0ea; --chrome-active:#344c43;
+  --chrome-canvas:#1b1d1f; --chrome-window:#232627; --chrome-footer:#242729;
+  --chrome-primary:#b7d0c0; --chrome-primary-text:#183229; --chrome-shadow:#0006;
+  --warning-text:#f1ca92; --control-border:#59635e; color-scheme:dark;
+}
+body[data-theme=light] {
+  --surface:#f4f4ef; --surface-raised:#fffefa; --surface-soft:#e8eae3;
+  --canvas:#d8dbd6; --canvas-edge:#9ca49c; --border:#c8cfc6; --border-strong:#aab5aa;
+  --text:#26312d; --muted:#586c61; --accent:#376b59; --accent-soft:#dcebe0;
+  --chrome-header:#fafaf6; --chrome-sidebar:#f1f3ed; --chrome-heading:#f1f3ed;
+  --chrome-input:#fffefa; --chrome-hover:#e0e8df; --chrome-divider:#d6ddd4;
+  --chrome-label:#53695c; --chrome-strong:#263c30; --chrome-active:#d8e9dc;
+  --chrome-canvas:#d5d9d3; --chrome-window:#e6e9e2; --chrome-footer:#f4f5ef;
+  --chrome-primary:#386b58; --chrome-primary-text:#ffffff; --chrome-shadow:#253b2529;
+  --warning-text:#704817; --control-border:#aab6a9; color-scheme:light;
+}
+body{background:var(--canvas);color:var(--text)}
+#toggle-theme .theme-moon{display:none}
+body[data-theme=light] #toggle-theme .theme-sun{display:none}
+body[data-theme=light] #toggle-theme .theme-moon{display:block}
+button{background:var(--surface-raised);border-color:var(--border);color:var(--text)}
+button:hover:not(:disabled){background:var(--chrome-hover);border-color:var(--border-strong)}
+button:active:not(:disabled){background:var(--chrome-active)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
+.primary-button{background:var(--chrome-primary);border-color:var(--chrome-primary);color:var(--chrome-primary-text)}
+.primary-button:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--chrome-primary-text)}
+.workbench-header{background:var(--chrome-header);border-bottom-color:var(--chrome-divider);box-shadow:none}
+.workbench-header button{color:var(--text)}
+.workbench-header button:hover:not(:disabled){background:var(--chrome-hover);border-color:transparent}
+.brand-mark{color:var(--accent)}
+.source-badge{background:var(--surface-soft);border-color:var(--border);color:var(--chrome-label)}
+#source-name{color:var(--text)}
+.workspace-save-group>span,.image-identity,.save-indicator{color:var(--muted)}
+.workbench,.canvas-area{background:var(--chrome-canvas)}
+body:not(.desktop-canvas-layout) .workbench-sidebar,.canvas-tools.workbench-sidebar{background:var(--chrome-sidebar);border-right-color:var(--chrome-divider);scrollbar-color:var(--border-strong) transparent}
+body:not(.desktop-canvas-layout) .sidebar-heading,.sidebar-heading{background:var(--chrome-heading);border-color:var(--chrome-divider);color:var(--chrome-label)}
+body:not(.desktop-canvas-layout) .sidebar-heading button{color:var(--muted)}
+body:not(.desktop-canvas-layout) .sidebar-heading button:hover{background:var(--chrome-hover);color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group,.sidebar-group{border-color:var(--chrome-divider)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2,.workbench-sidebar .sidebar-group h2{color:var(--chrome-label)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button,.workbench-sidebar .tool-button{color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button:hover,.workbench-sidebar .tool-button:hover{background:var(--chrome-hover);border-color:transparent;color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button[aria-pressed=true],.workbench-sidebar .tool-button[aria-pressed=true]{background:var(--chrome-active);border-color:transparent;color:var(--chrome-strong);box-shadow:inset 2px 0 var(--accent)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,body:not(.desktop-canvas-layout) .workbench-sidebar .selection-actions button,body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>.wide-button{background:transparent;border-color:transparent;color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:hover:not(:disabled),body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:hover:not(:disabled),body:not(.desktop-canvas-layout) .workbench-sidebar .selection-actions button:hover:not(:disabled),body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button:hover,body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>.wide-button:hover{background:var(--chrome-hover);border-color:transparent;color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true]{background:var(--chrome-active);color:var(--chrome-strong);box-shadow:inset 2px 0 var(--accent)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results{background:transparent;color:var(--text);box-shadow:inset 2px 0 var(--accent)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results:hover{background:var(--chrome-hover)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card{background:transparent;border-color:var(--chrome-divider);color:var(--muted)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card .roi-current-label,body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control output{color:var(--chrome-label)}
+body:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters,body:not(.desktop-canvas-layout) .sidebar-more>summary,body:not(.desktop-canvas-layout) #stem-canvas-controls>summary,body:not(.desktop-canvas-layout) #stem-canvas-controls p{color:var(--muted)}
+body:not(.desktop-canvas-layout) .sidebar-more{border-color:var(--chrome-divider)}
+body:not(.desktop-canvas-layout) .sidebar-more>summary:hover,body:not(.desktop-canvas-layout) #stem-canvas-controls>summary:hover{background:var(--chrome-hover)}
+#viewport{background:var(--chrome-canvas);background-image:none}
+#image-stage{box-shadow:0 0 0 1px var(--canvas-edge),0 12px 40px var(--chrome-shadow)}
+.window-desktop,.image-window-body{background:var(--chrome-canvas)}
+.image-window{background:var(--chrome-window);border-color:var(--border-strong);box-shadow:0 6px 24px var(--chrome-shadow)}
+.image-window.active-image-window{border-color:var(--border-strong);box-shadow:0 0 0 1px var(--chrome-divider),0 8px 28px var(--chrome-shadow)}
+.image-window-titlebar{background:var(--chrome-window);border-bottom-color:var(--chrome-divider);color:var(--text)}
+.image-window-status,.image-window-input-status{color:var(--muted)}
+.canvas-contextbar,.canvas-context{background:var(--surface);border-color:var(--chrome-divider)}
+.workbench-header>.canvas-contextbar{background:transparent}
+.canvas-contextbar .view-navigation,.canvas-contextbar #view-current,.canvas-context #selection,.canvas-context .roi-current-label{color:var(--muted)}
+.canvas-menu>summary{background:var(--surface-raised);border-color:var(--border);color:var(--text)}
+.canvas-menu>summary:hover,.canvas-menu[open]>summary{background:var(--chrome-hover);border-color:var(--border-strong)}
+.canvas-menu-content{background:var(--surface-raised);border-color:var(--border-strong);color:var(--text);box-shadow:0 12px 30px var(--chrome-shadow)}
+.canvas-context .selection-actions button{background:var(--surface-raised);border-color:var(--border);color:var(--text)}
+.canvas-footer{background:var(--chrome-footer);border-color:var(--chrome-divider);color:var(--muted)}
+#message,#draft-status,#roi-coordinate-readout{color:var(--muted)!important}
+#message.error{color:var(--warning-text)!important}
+.measurement-workspace,.measurement-content,.results-tabs{background:var(--surface);border-color:var(--chrome-divider)}
+.measurement-workspace>summary{background:var(--surface);color:var(--text)}
+.workspace-hint{color:var(--muted)}
+.results-tabs [aria-selected=true]{background:var(--chrome-active);border-color:var(--accent);color:var(--chrome-strong)}
+.results-scroll th{background:var(--surface-soft);color:var(--text)}
+.results-scroll td{border-color:var(--chrome-divider)}
+.results-scroll tr:hover{background:var(--chrome-hover)}
+.results-scroll tr[aria-selected=true]{background:var(--chrome-active);box-shadow:inset 3px 0 var(--accent)}
+.properties-panel,.research-panel{background:var(--surface);border-color:var(--chrome-divider);color:var(--text)}
+.inspector-heading{background:var(--surface);border-color:var(--chrome-divider)}
+.properties-panel section,.research-panel section,.inspector-group{border-color:var(--chrome-divider)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea,.properties-panel input:not([type=checkbox]),.properties-panel select,.properties-panel textarea,.research-panel textarea{background:var(--chrome-input);border-color:var(--control-border);color:var(--text)}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+summary{color:var(--text)}
+summary:hover{background:var(--chrome-hover)}
+details[open]>summary{color:var(--chrome-strong)}
+.help-text,.properties-panel p,.research-panel p{color:var(--muted)}
+dialog{background:var(--surface-raised);border-color:var(--border-strong);color:var(--text)}
+dialog .dialog-heading,.usage-dialog .dialog-heading{background:var(--surface-raised);border-color:var(--chrome-divider)}
+body[data-theme=light] dialog p,body[data-theme=light] dialog dl,body[data-theme=light] dialog label,body[data-theme=light] dialog .help-text{color:var(--text)}
+body[data-theme=light] .canvas-menu-note,body[data-theme=light] .canvas-menu-label{color:var(--muted)}
+#sidebar-resizer:hover,#sidebar-resizer:focus-visible{background:var(--accent)}
+
+/* Keep secondary information readable when the surrounding chrome is light. */
+h2,.properties-panel label,.properties-panel output,.research-panel h3,.research-panel strong{color:var(--text)}
+.properties-panel .figure-tools>summary,.properties-panel .nested-group>summary{color:var(--muted)}
+.active-image-window .image-window-status{color:var(--chrome-label)}
+.image-window-resize{background:var(--surface-soft);color:var(--text)}
+pre{color:var(--text);background:var(--chrome-input)}
+body[data-theme=light] .usage-dialog dt,body[data-theme=light] .usage-dialog code,body[data-theme=light] .usage-dialog .usage-flow{color:var(--text)}
+body[data-theme=light] .research-panel small,body[data-theme=light] .sidebar-connection p{color:var(--muted)}
+
+/* Refined instrument rail: quiet chrome, real line icons, and labels that remain legible. */
+body:not(.desktop-canvas-layout){--tools:172px}
+@media(max-width:900px){body:not(.desktop-canvas-layout){--tools:152px}}
+body:not(.desktop-canvas-layout) .canvas-tools.workbench-sidebar{
+  width:var(--tools);min-width:0;overflow-x:hidden;overflow-y:auto;align-items:stretch;
+  padding:0;gap:0;background:var(--chrome-sidebar);border-right:1px solid var(--chrome-divider);
+  box-shadow:none;z-index:4;color:var(--text)
+}
+body:not(.desktop-canvas-layout) .sidebar-heading{
+  min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 9px;border-bottom:1px solid var(--chrome-divider)
+}
+body:not(.desktop-canvas-layout) .sidebar-heading>span{
+  color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.04em
+}
+body:not(.desktop-canvas-layout) .sidebar-heading button{
+  width:25px;min-width:25px;height:25px;min-height:25px;padding:0;border:0;border-radius:5px;
+  background:transparent;color:var(--muted);font-size:16px
+}
+body:not(.desktop-canvas-layout) .sidebar-heading button:hover{background:var(--chrome-hover);color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{
+  flex:none;min-width:0;padding:8px 9px 9px;
+  border-bottom:1px solid color-mix(in srgb,var(--chrome-divider) 62%,transparent)
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2{
+  display:flex;align-items:center;gap:7px;margin:0 0 6px;color:var(--muted);
+  font-size:10px;line-height:1.3;font-weight:650;letter-spacing:.035em;text-transform:none
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2::after{
+  content:"";height:1px;flex:1;background:color-mix(in srgb,var(--chrome-divider) 78%,transparent)
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .selection-palette{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 4px
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button{
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;
+  width:100%;height:30px;min-height:30px;padding:4px 5px;border:1px solid transparent;
+  border-radius:5px;background:transparent;color:var(--muted);text-align:left;
+  transition:background .12s,border-color .12s,color .12s,box-shadow .12s
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button svg,
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-command-icon{
+  flex:0 0 15px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.65;
+  stroke-linecap:round;stroke-linejoin:round
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button span{display:inline;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.2;letter-spacing:0}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi:hover:not(:disabled),
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry:hover:not(:disabled){
+  background:var(--chrome-hover);border-color:transparent;color:var(--text)
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .tool-button[aria-pressed=true],
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true]{
+  background:var(--chrome-active);border-color:color-mix(in srgb,var(--accent) 52%,var(--chrome-divider));
+  color:var(--chrome-strong);box-shadow:inset 2px 0 var(--accent)
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands,
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:1px;min-width:0
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-width:0;
+  height:29px;min-height:29px;padding:4px 5px;border:1px solid transparent;border-radius:5px;
+  background:transparent;color:var(--text);text-align:left;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:12px;line-height:1.2
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before,
+body:not(.desktop-canvas-layout) .workbench-sidebar button[data-command-icon]::before{content:none!important;display:none!important}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi .sidebar-command-icon,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry .sidebar-command-icon{
+  flex:0 0 16px;width:16px;height:16px;color:var(--chrome-label)
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[aria-pressed=true] .sidebar-command-icon{color:var(--chrome-strong)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands #open-results[aria-expanded=true]{
+  background:var(--chrome-active);color:var(--chrome-strong);box-shadow:inset 2px 0 var(--accent)
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar #canvas-context{
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:0;
+  margin:6px 0 0;padding:7px 0 0;border:0;border-top:1px solid var(--chrome-divider);
+  border-radius:0;background:transparent
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card-heading{color:var(--muted);font-size:9px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .input-card .roi-current-label,
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control output{color:var(--chrome-label)}
+body:not(.desktop-canvas-layout) .workbench-sidebar #selection{display:none}
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control{width:100%;gap:8px;padding:4px 2px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control output{min-width:35px}
+body:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters{margin-top:4px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more{margin-top:4px;border:0}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary{
+  display:flex;align-items:center;gap:8px;min-height:29px;margin:0;padding:5px 5px;
+  border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);
+  font-size:11px;line-height:1.25
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary::after,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary::after{right:6px;top:3px;font-size:17px}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-disclosure-icon{
+  flex:0 0 15px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary>span,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more>summary:hover,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu>summary:hover,
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more[open]>summary,
+body:not(.desktop-canvas-layout) .workbench-sidebar #agent-menu[open]>summary{background:var(--chrome-hover);color:var(--text)}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more .wide-button{
+  min-height:29px;padding:5px 7px;white-space:normal;text-align:left
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection{
+  flex:none;margin-top:auto;padding:7px 9px 9px;border-top:1px solid var(--chrome-divider)
+}
+body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection>p{margin:5px 0 0;color:var(--muted);font-size:9px;line-height:1.35}
+body:not(.desktop-canvas-layout) .workbench-sidebar button:disabled{opacity:1;color:var(--muted);filter:none;cursor:not-allowed}
+
+/* The collapsed state is a true icon rail: no clipped command labels or stray text. */
+body.sidebar-collapsed:not(.desktop-canvas-layout) .canvas-tools.workbench-sidebar{
+  width:var(--tools);min-width:0;overflow-x:hidden;box-shadow:none
+}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-heading{justify-content:center;padding:5px 3px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-heading>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group h2,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-connection,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .zoom-control,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #canvas-context,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-more{display:none}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{width:100%;padding:5px 3px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .selection-palette,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view .secondary-tools{
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0
+}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{
+  display:flex;align-items:center;justify-content:center;width:100%;height:30px;min-height:30px;
+  padding:3px 0;gap:0;border-color:transparent;text-align:center;overflow:hidden
+}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi>span,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry>span{display:none}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .tool-button svg,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-command-icon{flex:none;width:17px;height:17px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button[data-command-icon]::before,
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button[data-command-icon]::before{display:none!important}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-view{padding-bottom:5px}
+body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #open-science-parameters{margin:0}
+
+@media(max-height:700px){
+  body:not(.desktop-canvas-layout) .workbench-sidebar .sidebar-group{padding-top:6px;padding-bottom:7px}
+  body:not(.desktop-canvas-layout) .workbench-sidebar .science-commands button,
+  body:not(.desktop-canvas-layout) .workbench-sidebar .measurement-entries button,
+  body:not(.desktop-canvas-layout) .workbench-sidebar .result-commands button,
+  body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
+  body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{height:27px;min-height:27px}
+}

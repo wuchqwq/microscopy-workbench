@@ -2,6 +2,7 @@
 import path from 'node:path';
 import {existsSync,realpathSync,statSync} from 'node:fs';
 
+export const DESKTOP_IMAGE_EXTENSIONS=Object.freeze(['tif','tiff','dm3','dm4'] as const);
 export const DESKTOP_ACTIONS=['prepare-close','inspect-close-state','prepare-joint-review','finish-joint-review','save','undo','redo','delete','roi','select','pan','fft','measure','return-spatial','tile','history','help'] as const;
 export type DesktopAction=typeof DESKTOP_ACTIONS[number];
 export interface DesktopActionReply {ok:boolean;error?:string;working_revision?:number;}
@@ -39,7 +40,7 @@ export function readDesktopOptions(argv:readonly string[],defaultNode?:string):D
  const node=requireExecutable(String(parsed.node??defaultNode??''),'Node');
  for(const key of ['workspace','python','source'])if(parsed[key]!==undefined&&!path.isAbsolute(String(parsed[key])))throw new Error(key+' must be absolute');
  for(const key of ['source','python'])if(parsed[key]!==undefined&&(!existsSync(String(parsed[key]))||!statSync(String(parsed[key])).isFile()))throw new Error(key+' file does not exist');
- if(parsed.source!==undefined&&!['.tif','.tiff','.dm3','.dm4'].includes(path.extname(String(parsed.source)).toLowerCase()))throw new Error('Source must be a supported TIFF, DM3 or DM4 file');
+ if(parsed.source!==undefined&&!DESKTOP_IMAGE_EXTENSIONS.some(ext=>'.'+ext===path.extname(String(parsed.source)).toLowerCase()))throw new Error('Source must be a supported TIFF, DM3 or DM4 file');
  for(const key of ['frame','dataset'])if(parsed[key]!==undefined&&(!/^[1-9][0-9]*$/.test(String(parsed[key]))||!Number.isSafeInteger(Number(parsed[key]))))throw new Error(key+' starts at 1');
  if(parsed.dataset!==undefined&&Number(parsed.dataset)>64)throw new Error('Dataset exceeds 64');
  if(parsed.component!==undefined&&!['real','imag','amplitude','power'].includes(String(parsed.component)))throw new Error('Invalid complex component');

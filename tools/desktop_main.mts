@@ -5,7 +5,7 @@ import type {EventEmitter} from 'node:events';
 import {DesktopBackendClient} from '../lib/desktop_backend_client.mjs';
 import {DesktopCloseCoordinator} from '../lib/desktop_lifecycle.mjs';
 import {exitWithRecovery} from '../lib/desktop_recovery_exit.mjs';
-import {desktopSecurityPreferences,isOwnedDesktopDocument,isRow,panelAddress,readDesktopOptions,desktopStartupError,readDesktopJointReviewRequest} from '../lib/desktop_contracts.mjs';
+import {DESKTOP_IMAGE_EXTENSIONS,desktopSecurityPreferences,isOwnedDesktopDocument,isRow,panelAddress,readDesktopOptions,desktopStartupError,readDesktopJointReviewRequest} from '../lib/desktop_contracts.mjs';
 import type {DesktopOptions,DesktopAction,DesktopActionReply,DesktopJointReviewRequest} from '../lib/desktop_contracts.mjs';
 import {runSyntheticHostDemo} from '../lib/research_host_demo.mjs';
 import {SYNTHETIC_HOST_NOTICE} from '../lib/research_host.mjs';
@@ -108,13 +108,13 @@ const menus:MenuItem[]=[
  {label:'窗口',submenu:[{label:'平铺图像窗口',click:menuAction('tile')},{label:'探索执行历史',click:menuAction('history')},{role:'minimize',label:'最小化'},{role:'zoom',label:'最大化 / 还原'}]},
  {label:'帮助',submenu:[{label:'使用说明',accelerator:'F1',click:menuAction('help')},{label:'宿主适配（合成测试；非 AI）',click:()=>{void showSyntheticHostDemo();}},{label:'关于内部研究试用版',click:()=>{void dialog.showMessageBox(window,{type:'info',title:'Microscopy Workbench',message:'Microscopy Workbench — 内部研究试用版',detail:'Mac arm64 本地包，自带 Node/Python。原生入口：有限灰度 TIFF；DM3/DM4 解码器未随包提供。模拟数据只验证软件行为；物相、缺陷与仪器精度未认证。本地预览与核对可用；真实模型发送在此候选停用、未验收。内部试用，未公证或公开发布。',buttons:['关闭']});}}]}
 ];
-async function selectFile(title:string,extensions?:string[]):Promise<string|undefined>{const reply=await dialog.showOpenDialog({title,properties:['openFile'],...(extensions?{filters:[{name:title,extensions}]}:{})});return reply.canceled?undefined:reply.filePaths[0];}
+async function selectFile(title:string,extensions?:readonly string[]):Promise<string|undefined>{const reply=await dialog.showOpenDialog({title,properties:['openFile'],...(extensions?{filters:[{name:title,extensions:[...extensions]}]}:{})});return reply.canceled?undefined:reply.filePaths[0];}
 async function selectOptions(initial:DesktopOptions,forceNew=false):Promise<(DesktopOptions&{workspace:string;python:string})|undefined>{
  let workspace=initial.workspace,source=initial.source,python=initial.python;
- if(forceNew){source=source??await selectFile('打开只读原始图像',['tif','tiff']);if(!source)return;}
+ if(forceNew){source=source??await selectFile('打开只读原始图像',DESKTOP_IMAGE_EXTENSIONS);if(!source)return;}
  if(!workspace){const chosen=await dialog.showOpenDialog({title:forceNew?'选择分析结果的工作区目录':'选择分析工作区目录',properties:['openDirectory','createDirectory']});if(chosen.canceled)return;workspace=chosen.filePaths[0];}
  if(!workspace)return;
- if(forceNew||!existsSync(path.join(workspace,'researcher-inspector','session.json'))){source=source??await selectFile('打开只读原始图像',['tif','tiff']);if(!source)return;}
+ if(forceNew||!existsSync(path.join(workspace,'researcher-inspector','session.json'))){source=source??await selectFile('打开只读原始图像',DESKTOP_IMAGE_EXTENSIONS);if(!source)return;}
  if(!python){python=await selectFile('选择科研 Python 可执行文件',['exe']);if(!python)return;}
  // Validate native-dialog results through the same caller contract. No path is
  // interpolated into a shell, and selecting a source never overwrites it.

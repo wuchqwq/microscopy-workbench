@@ -2,7 +2,7 @@
 
 [简体中文](WORKBENCH_WORKFLOW.zh-CN.md) · [English](WORKBENCH_WORKFLOW.md) · [项目概览](../README.zh-CN.md)
 
-本指南说明研究者、可选 AI Agent 与科学 provider 如何协作，对应已合并主线 [c69424ac](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485)。这是使用指南，不是新的实验或验收报告。
+本指南说明研究者、可选 AI Agent 与科学 provider 如何协作，对应 2026-11-29 核实的主线基线 [9d980e5b991b531d14cd9dc7a835ac97f56bb493](https://github.com/wuchqwq/microscopy-workbench/commit/9d980e5b991b531d14cd9dc7a835ac97f56bb493)。较早的 [c69424ac](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485) 仅作为历史快照引用。这是使用指南，不是新的实验或验收报告。
 
 ## 各自负责什么
 

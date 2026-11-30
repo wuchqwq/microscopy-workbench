@@ -1,5 +1,7 @@
 # Explicit external image workspace. Never install into GMS-managed Python.
-numpy>=1.23,<3
-Pillow>=10.1,<13
-tifffile>=2023.7.10,<2027
-scipy>=1.10,<2
+# Resolved on the public Python 3.13 image environment; update only with a
+# reviewed smoke run and a refreshed environment report.
+numpy==2.5.4
+Pillow==12.3.0
+tifffile==2026.11.26
+scipy==1.18.1

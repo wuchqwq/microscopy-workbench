@@ -2,21 +2,29 @@
 
 [English](DEVELOPMENT_STATUS.md) · [简体中文](DEVELOPMENT_STATUS.zh-CN.md) · [Project overview](../README.md)
 
-## Current verified mainline: 2026-11-05
+## Current verified mainline baseline: 2026-11-29
 
-This is the current implementation index. It was checked through the GitHub connector against main [c69424ac25a35efd816d68cacd5904f5381c7485](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485), merged on 2026-11-04.
+This is the current implementation index, checked against the main baseline [9d980e5b991b531d14cd9dc7a835ac97f56bb493](https://github.com/wuchqwq/microscopy-workbench/commit/9d980e5b991b531d14cd9dc7a835ac97f56bb493) on 2026-11-29. The earlier [c69424ac25a35efd816d68cacd5904f5381c7485](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485), merged on 2026-11-04, is a historical snapshot; it is not this baseline, this documentation patch's PR HEAD, or a future merge commit.
 
-[PR #131](https://github.com/wuchqwq/microscopy-workbench/pull/131) preserves the reviewed workbench stack through #130 and its dependency history. Its merge message explicitly excludes independent [PR #105](https://github.com/wuchqwq/microscopy-workbench/pull/105) and the separate STEM candidate. No GitHub Release was published at this check. Source admission does not create new numerical, Agent, native-platform or real-specimen acceptance evidence.
+[PR #131](https://github.com/wuchqwq/microscopy-workbench/pull/131) preserves the reviewed workbench stack through #130 and its dependency history. Its merge message explicitly excludes independent [PR #105](https://github.com/wuchqwq/microscopy-workbench/pull/105) and the separate STEM candidate. The GitHub latest-release API returned 404 at this check; the historical tag `baseline/mac-core-20261101` exists, so this is not a claim that no tag exists. Source admission does not create new numerical, Agent, native-platform or real-specimen acceptance evidence.
+
+### Evidence labels used on this page
+
+- **[Implemented]** — implementation is present in the reviewed source/docs scope; this is not a test result.
+- **[Unit-tested]** — a focused automated unit/protocol check is explicitly recorded for the stated scope.
+- **[End-to-end passed]** — an explicitly recorded bounded workflow passed for the stated environment and inputs.
+- **[Real-specimen validated]** — a real-sample validation is explicitly recorded; no such validation is claimed below unless named.
+- **[NOT_TESTED]/[HOLD]/[EXPERIMENTAL]** — the cited boundary remains open or conditional.
 
 ### Implemented in this mainline
 
-- The DM-free MCP scientific provider, optional Skills, local Image Panel and structured CLI share provider objects and original request journals.
-- Direct image-first ROI → FFT, multiple ROI editing, source/FFT comparison, explicit point/line measurements and conditional peak remeasurement. Basic FFT does not require an observation reason or an explicit workspace save.
-- Whole-analysis explicit savepoints, separate working edits and execution history, guarded normal reopen, crash-draft choices and original-request recovery.
-- Headless saved-ROI comparisons with independently checked source/FFT association, source-bound reports, execution-history reads and explicit missing-computation options.
-- Persistent source-proof create/info/revoke and guarded adoption. Retrospective proof retains original qualification and cannot turn a formerly unavailable FFT input into strict pre-execution reuse.
-- Bounded ROI/atlas/multiscale observations and active follow-up; conditional single-domain GPA, projected winding, finite general/twin structure comparisons and the first cross-method continuation tools.
-- A Windows Electron development entry reusing the Panel/provider, with native menus and Save / Don't Save / Cancel.
+- **[Implemented]** The DM-free MCP scientific provider, optional Skills, local Image Panel and structured CLI share provider objects and original request journals.
+- **[Implemented]** Direct image-first ROI → FFT, multiple ROI editing, source/FFT comparison, explicit point/line measurements and conditional peak remeasurement. Basic FFT does not require an observation reason or an explicit workspace save.
+- **[Implemented]** Whole-analysis explicit savepoints, separate working edits and execution history, guarded normal reopen, crash-draft choices and original-request recovery.
+- **[Implemented]** Headless saved-ROI comparisons with independently checked source/FFT association, source-bound reports, execution-history reads and explicit missing-computation options.
+- **[Implemented]** Persistent source-proof create/info/revoke and guarded adoption. Retrospective proof retains original qualification and cannot turn a formerly unavailable FFT input into strict pre-execution reuse.
+- **[Implemented]** Bounded ROI/atlas/multiscale observations and active follow-up; conditional single-domain GPA, projected winding, finite general/twin structure comparisons and the first cross-method continuation tools.
+- **[Implemented]** A Windows Electron development entry reusing the Panel/provider, with native menus and Save / Don't Save / Cancel. Native interaction qualification remains separately scoped below.
 
 See the [workflow](WORKBENCH_WORKFLOW.md), [workspace contract](ANALYSIS_WORKSPACE.md), [CLI](CLI.md), [desktop entry](DESKTOP.md) and [runtime support](CI_SUPPORT.md). Tool presence is not proof that optional dependencies or a scientific input satisfy a tool's qualification gates.
 
@@ -24,10 +32,10 @@ See the [workflow](WORKBENCH_WORKFLOW.md), [workspace contract](ANALYSIS_WORKSPA
 
 | Evidence | Recorded scope | Limits |
 | --- | --- | --- |
-| [Single-image closeout](validation/single-image-closeout-20261104.md) | Public synthetic Windows desktop mouse/keyboard ROI edits, two FFTs, source comparison, peak revision, save/cancel/Don't Save/normal reopen; separate read-only source/savepoint audit | Not peak-localization accuracy, strain, real-specimen physics, clean-machine installation or full GUI usability. Exact 760×800 and narrow-window scientific editing remain untested. |
-| [Persistent source-proof acceptance](validation/persistent-source-proof-b-20261104.md) | Formal stdio MCP over existing public long histories, CLI/Panel consumers, original-qualification preservation, revocation/adoption and no new FFT during proof checks | Proof-entry native mouse flow remained NOT_TESTED after a tool safety stop. Hashes are consistency records, not signatures or independent specimen observations. |
-| [Registered Panel recovery](INSPECTOR_PANEL_RECOVERY.md) | Owned registered-helper and Inspector recovery contracts, exact checkpoint/generation and explicit evidence revalidation | Legacy unregistered archives and unsupported states are separate. A restored card can be unvalidated; no blanket cold-recovery qualification follows. |
-| Method-specific acceptance reports | Their exact numerical, protocol, model and synthetic-input scopes | Historical failures and NOT_TESTED/HOLD scopes remain in force where not superseded by specific later evidence. No universal speedup or real-material identification follows. |
+| [End-to-end passed] [Single-image closeout](validation/single-image-closeout-20261104.md) | Public synthetic Windows desktop mouse/keyboard ROI edits, two FFTs, source comparison, peak revision, save/cancel/Don't Save/normal reopen; separate read-only source/savepoint audit | Not peak-localization accuracy, strain, real-specimen physics, clean-machine installation or full GUI usability. Exact 760×800 and narrow-window scientific editing remain untested. |
+| [End-to-end passed, bounded] [Persistent source-proof acceptance](validation/persistent-source-proof-b-20261104.md) | Formal stdio MCP over existing public long histories, CLI/Panel consumers, original-qualification preservation, revocation/adoption and no new FFT during proof checks | Proof-entry native mouse flow remained NOT_TESTED after a tool safety stop. Hashes are consistency records, not signatures or independent specimen observations. |
+| [Implemented; focused checks recorded] [Registered Panel recovery](INSPECTOR_PANEL_RECOVERY.md) | Owned registered-helper and Inspector recovery contracts, exact checkpoint/generation and explicit evidence revalidation | Legacy unregistered archives and unsupported states are separate. A restored card can be unvalidated; no blanket cold-recovery qualification follows. |
+| [Unit-tested/end-to-end scope varies by report] Method-specific acceptance reports | Their exact numerical, protocol, model and synthetic-input scopes | Historical failures and NOT_TESTED/HOLD scopes remain in force where not superseded by specific later evidence. No universal speedup or real-material identification follows. |
 
 The closeout reports name their tested source commits and then-current branch states. Their original “unmerged” wording is historical, even when that source is now in main. They have not been rewritten or rerun for this documentation update. Candidate CI reported in a merge record is not a newly executed check on this documentation patch or a substitute for exact-head release checks.
 
@@ -42,11 +50,15 @@ The closeout reports name their tested source commits and then-current branch st
 
 For current releases or another checkout, refresh its exact ref and relevant CI/acceptance records. Do not restore an old branch status from the archive below as the current truth.
 
+The [synthetic Golden Path](GOLDEN_PATH.md) is a separate bounded lifecycle check. Release runs produce a commit-specific `status.md` and logs as CI artifacts rather than silently rewriting this historical baseline page. Until the exact candidate run passes, its status is **NOT_TESTED**; other OSes, native desktop and uncovered algorithms remain experimental for that gate.
+
+The [independent reference plan](INDEPENDENT_REFERENCE_PLAN.md) records a public synthetic candidate and outstanding prerequisites. A real-specimen independent reference and expert-frozen metrics and tolerances remain **HOLD**.
+
 ## Historical implementation archive
 
 The following is the earlier 2026-11-01 implementation index, preserved for source ancestry and review context. Its branch labels, “current”, “open”, “unmerged” and qualification statements apply to that historical snapshot, not to the verified mainline summary above.
 
-### Current merged main — 2026-11-01 snapshot
+### Merged main — 2026-11-01 historical snapshot
 
 - Main after authorized merge-commit sequence: `14613c4f5fba5af941568d5c71413928c627bd9d` (PR #48 `cc41d46` followed by #49 `14613c4`). Its Git tree equals the integrated #49 head tree; refresh the live main before release or Mac migration.
 - #44/#46/#47 implementation ancestry is already contained in #48. #46's obsolete stacked PR was closed administratively as superseded; it was **not** merged separately and must not be merged again. #45 private specimen intake remains independent and unmerged.
