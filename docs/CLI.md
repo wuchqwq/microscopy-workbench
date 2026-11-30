@@ -8,7 +8,19 @@ node dist/tools/workbench_cli.mjs version
 node dist/tools/workbench_cli.mjs doctor --workspace "F:\Research\分析 工作区" --python "F:\Scientific Python\python.exe"
 ```
 
-Except help, stdout contains one versioned JSON response. Diagnostics belong on stderr; PNG/base64 is not printed. `version` and help need no Python/workspace. `doctor` checks required environment imports without creating image objects. Optional peak detection needs the existing SciPy dependency and is never substituted silently.
+Except help, stdout contains one versioned JSON response. Diagnostics belong on stderr; PNG/base64 is not printed. `version` and help need no Python/workspace. `doctor` reports the actual registered backends and checks their configured Python imports, required callables and checked-in dependency versions without creating image objects. `workflows` lists task steps, required inputs, outputs and original-request recovery over the same catalog. Neither command runs a scientific calculation. See [Scientific workflows and backend readiness](SCIENTIFIC_WORKFLOWS.md).
+
+```powershell
+node dist/tools/workbench_cli.mjs doctor --workspace "F:\Research\analysis" --python "F:\Python\python.exe" --capability saed
+node dist/tools/workbench_cli.mjs workflows --workspace "F:\Research\analysis" --python "F:\Python\python.exe" --workflow saed_measurement
+```
+
+Use `--no-probe` for registry-only inspection. An all-backend report may complete
+with optional gaps; inspect each row's status. Selecting one unavailable backend
+or blocked workflow returns exit 6. The structure tools still require
+`MICROSCOPY_STRUCTURE_WORKSPACE`; their Python may differ from `--python` through
+`MICROSCOPY_STRUCTURE_PYTHON`. `npm run doctor -- [capability] [--no-probe]`
+uses the configured provider environment directly and returns the same report.
 
 | Exit | Status | Meaning |
 | --- | --- | --- |
@@ -21,7 +33,7 @@ Except help, stdout contains one versioned JSON response. Diagnostics belong on 
 
 ## Explicit provider commands
 
-Use an absolute JSON file, keeping Windows spaces/Chinese text in quoted arguments. Parameters are the existing provider schema; frame indexes are zero-based. Writes require an explicit `request_id`. The explicit allowlist includes import, frame, preview, FFT, peak candidates, measurement, calibration, annotation, context, export, ROI statistics/profiles, GPA/read and finite method plan/next/step plus info/evidence/read/query. No arbitrary JavaScript or Python is evaluated.
+Use an absolute JSON file, keeping Windows spaces/Chinese text in quoted arguments. Parameters are the existing provider schema; frame indexes are zero-based. Writes require an explicit `request_id`. The explicit allowlist includes import, frame, preview, FFT, peak candidates, measurement, calibration/centre, SAED, annotation, context, export, ROI statistics/profiles, STEM column candidates/fit, GPA/view/read, topology and finite method plan/next/step plus info/evidence/read/query. No arbitrary JavaScript or Python is evaluated.
 
 `F:\Research\fft-input.json`:
 
@@ -106,8 +118,8 @@ requestless read has no scientific write ID to invent or recover.
 
 ### Inspect saved research state
 
-`inspect` now includes exact optional `research_question`, `research_leads` and
-`research_offline` metadata from the selected saved analysis. The three fields
+`inspect` now includes exact optional `research_question`, `research_leads`,
+`research_offline` and `saed_study` metadata from the selected saved analysis. The fields
 are `null` for old savepoints where absent; no migration or writeback occurs.
 The `--snapshot-object` route is object-only and returns no research metadata,
 even when a saved/active analysis exists; it never borrows another context's
@@ -167,9 +179,9 @@ npm run --silent mwb -- tool --workspace "C:\Research\analysis" --python "C:\Pyt
 1. Prepare the exact FFT with existing `image_fft`, `window:"none"` and explicit
    support/preprocessing. A Hann FFT or arbitrary raw image is not a GPA input.
    The selected independent Python needs `requirements-gpa.txt` (including
-   scikit-image >=0.25,<0.27); CLI does not install a missing backend. `doctor`
-   checks the base image stack, so its success does not qualify optional GPA
-   dependencies.
+   scikit-image >=0.25,<0.27); CLI does not install a missing backend. Select
+   `doctor --capability gpa` to inspect that environment; import/version readiness
+   does not qualify a particular FFT, reflection or material interpretation.
 2. GPA input retains that FFT ID, actual g source, mask and local half-open
    `reference_rect`. Sample input uses its returned GPA ID, explicit `points`
    and its own request ID. Do not read values from PNG colors.

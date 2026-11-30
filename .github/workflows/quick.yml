@@ -122,6 +122,11 @@ jobs:
       - run: python -m pip install -r requirements-images.txt -r requirements-ui.txt
       - run: python -m playwright install --with-deps chromium
       - run: npm run test:ui-responsive
+      - name: Synthetic SAED saved-result and manual-revision dialog
+        run: npm run test:saed
+        env:
+          MICROSCOPY_PYTHON: python
+          MICROSCOPY_SAED_BROWSER_TEST: '1'
   dm4-reader:
     needs: changes
     if: needs.changes.outputs.run_images == 'true'
@@ -423,10 +428,18 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
-          cache-dependency-path: requirements-images.txt
+          cache-dependency-path: |
+            requirements-images.txt
+            requirements-crystallography.txt
       - run: npm ci
       - run: npm run build
-      - run: python -m pip install -r requirements-images.txt
+      - run: python -m pip install -r requirements-images.txt -r requirements-crystallography.txt
+      - name: SAED signed geometry, abstention, source identity and optional HCP
+        run: python -B -m unittest discover -s tests -p test_image_saed.py -v
+      - name: SAED real MCP, Panel save/reopen and export
+        run: npm run test:saed
+        env:
+          MICROSCOPY_PYTHON: python
       - name: Public synthetic Golden Path (save / reopen / export)
         env:
           MICROSCOPY_PYTHON: python

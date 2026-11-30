@@ -9,6 +9,13 @@ Before choosing tools, read [bounded automation scope](references/automation-sco
 Default to explicit ROI measurements and finite hypotheses; advanced scientific
 interpretations are not automatically validated by successful tool execution.
 
+Read the current `science_workflows` task route and `science_capabilities`
+backend status when these tools are advertised. Use
+[connected task routes](../microscopy-router/references/scientific-workflows.md)
+to finish the requested SAED, STEM, GPA, CIF or scan-ROI task, retaining actual
+provider result IDs and original-request recovery. The route describes steps;
+it is not an execution receipt or an invitation to run unrelated algorithms.
+
 
 For autonomous, evidence-grounded choices and three-layer saved results, read
 [Route A decisions](references/route-a-decisions.md). This permits working hypotheses and scoped unknowns; it does not add a detector or require a fixed pipeline.

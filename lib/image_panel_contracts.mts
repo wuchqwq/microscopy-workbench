@@ -87,6 +87,7 @@ export interface PanelState {
  candidate_provider?:unknown;
  current_working_context?:unknown;
  candidate_study?:unknown;
+ saed_study?:unknown;
  crystal_evidence?:unknown;
  research_question?:import('../ui/image-panel/research-question.mjs').ResearchQuestion;
  research_lead_session_id?:string;

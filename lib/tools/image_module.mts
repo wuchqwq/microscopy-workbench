@@ -11,6 +11,7 @@ import {gpaRecipes} from '../image_gpa_contract.mjs';
 import {topologyRecipes} from '../image_topology_contract.mjs';
 import {evidenceRecipes} from '../image_evidence_contract.mjs';
 import {sourceProofRecipes} from '../image_source_proof_contract.mjs';
+import {saedRecipes} from '../image_saed_contract.mjs';
 import type {CompositionRecipe} from '../image_provider_contracts.mjs';
 import type {RegistryModule,RegistryTool,ToolContract} from '../runtime/contracts.mjs';
 import type {ImageWorkspaceOptions,ImageWorkspaceProvider} from '../image_workspace.mjs';
@@ -23,6 +24,7 @@ const workerBudgets = [
 ];
 const immutable = 'tools/image_workspace.py validates immutable object/journal/file hashes; no live DM access or native fallback';
 const recipes: Readonly<Record<string,CompositionRecipe>> = {
+  ...saedRecipes,
   ...automationRecipes,
   ...sequenceRecipes,
   ...domainRecipes,

@@ -51,7 +51,7 @@ test('packaged Skills reference present resources and discoverable tool names',(
     const skills=path.join(root,read('.codex-plugin/plugin.json').skills);
     for(const folder of readdirSync(skills,{withFileTypes:true}).filter(entry=>entry.isDirectory())){
       const file=path.join(skills,folder.name,'SKILL.md'),text=readFileSync(file,'utf8');
-      for(const match of text.matchAll(/`((?:image|structure|analysis|execution)_[a-z_]+)`/g))assert.ok(names.has(match[1]),`${folder.name}: unavailable ${match[1]}`);
+      for(const match of text.matchAll(/`((?:image|structure|analysis|execution|science)_[a-z_]+)`/g))assert.ok(names.has(match[1]),`${folder.name}: unavailable ${match[1]}`);
       for(const match of text.matchAll(/\[[^\]]*\]\(([^\s)]+)\)/g)){
         if(/^[a-z]+:|^#/i.test(match[1]))continue;
         const resource=fileURLToPath(new URL(match[1],pathToFileURL(file)));

@@ -18,6 +18,15 @@ saved structure, orientation, reflection table and current image measurements.
 Keep IDs/tool JSON internal. A workbench is an optional way to select points or
 review results, not a prerequisite for analysis in Codex.
 
+For a scalar SAED image in the current DM-free workspace, first follow
+[the connected SAED route](../microscopy-router/references/scientific-workflows.md#saed).
+When advertised, `image_saed` reuses saved calibration and the existing bounded
+spot/indexing algorithms without requiring a native capture or an FFT. Select
+finite indexing models explicitly; do not supply an invented CIF, scale or zone.
+Use `science_capabilities` to distinguish image-side HCP dependencies from the
+separately configured ASE/diffsims structure environment. Continue the supplied
+CIF route below when a generic explicit structure/projection is the question.
+
 ## Choose the scale question before computing
 
 - **Independent-scale test:** the image scale has a sourced basis independent

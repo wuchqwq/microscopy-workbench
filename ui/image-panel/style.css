@@ -920,3 +920,16 @@ body.sidebar-collapsed:not(.desktop-canvas-layout) .workbench-sidebar #open-scie
   body:not(.desktop-canvas-layout) .workbench-sidebar #apply-roi,
   body:not(.desktop-canvas-layout) .workbench-sidebar .science-parameter-entry{height:27px;min-height:27px}
 }
+/* The diffraction workflow shares the existing dialog, table and form system. */
+#saed-dialog{width:min(960px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto}
+.saed-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.saed-form-grid section{min-width:0}
+.saed-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#saed-dialog textarea{width:100%;box-sizing:border-box}
+#saed-spots{min-height:140px;font-family:ui-monospace,monospace}
+.saed-overlay{display:block;max-width:min(100%,640px);max-height:480px;object-fit:contain;margin:12px auto}
+#saed-results table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-variant-numeric:tabular-nums}
+#saed-results th,#saed-results td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border,#8884);vertical-align:top}
+#saed-results pre{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.saed-model-result{margin:12px 0;padding:10px;border:1px solid var(--border,#8884);border-radius:8px}
+@media(max-width:700px){.saed-form-grid{grid-template-columns:minmax(0,1fr)}#saed-dialog{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}#saed-results table{font-size:12px}}
