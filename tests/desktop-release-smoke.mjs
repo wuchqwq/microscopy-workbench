@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {existsSync,lstatSync,mkdirSync,readdirSync,readFileSync,readlinkSync,realpathSync,writeFileSync,openSync,readSync,closeSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {launchPackagedDesktop} from './desktop-release-inspector.mjs';
+import {launchPackagedDesktop,waitForNativeReadback} from './desktop-release-inspector.mjs';
 
 const parameters={};
 for(let i=2;i<process.argv.length;i++){
@@ -73,7 +73,7 @@ tifffile.imwrite(sys.argv[1],a,photometric='minisblack',metadata=None)
  const sourceHash=hash(source);
  const {DesktopBackendClient}=await load('lib/desktop_backend_client.mjs');
  const {StdioImageClient}=await load('tools/image_panel.mjs');
- const {readAnalysisWorkspaceResumeSnapshot}=await load('lib/analysis_workspace.mjs');
+ const {readAnalysisWorkspace,readAnalysisWorkspaceResumeSnapshot}=await load('lib/analysis_workspace.mjs');
  const {runCli}=await load('lib/workbench_cli.mjs');
  let address;
  const start=async(initial=false)=>{backend=new DesktopBackendClient({node,workspace,python,...(initial?{source}: {})});const ready=await backend.ready;assert.equal(ready.node,process.version);address=new URL(ready.url);};
@@ -118,11 +118,22 @@ tifffile.imwrite(sys.argv[1],a,photometric='minisblack',metadata=None)
   await page.screenshot({path:path.join(output,'native-saed.png'),fullPage:true});
   await page.locator('#close-saed-workflow').click();
   // Save and close through the existing native menu/lifecycle, never app.exit.
-  await nativeApp.evaluate(({Menu})=>{const item=Menu.getApplicationMenu().items.flatMap(menu=>menu.submenu?.items??[]).find(item=>item.label==='保存分析工作区');if(!item?.click)throw Error('Native Save menu missing');item.click();});
-  await page.waitForFunction(async()=>{const token=sessionStorage.getItem('mcp-dm-panel-token');if(!token)return false;const response=await fetch('/api/workspace',{headers:{'X-Panel-Token':token}});if(!response.ok)return false;const value=await response.json();return value.workspace_analysis?.status==='clean'&&value.workspace_analysis?.dirty===false&&value.workspace_analysis?.save_id!=='desktop-release-export';},null,{timeout:30000});
+  const readNativeWorkspace=()=>page.evaluate(async()=>{const token=sessionStorage.getItem('mcp-dm-panel-token');if(!token)throw Error('Native Panel token unavailable');const response=await fetch('/api/workspace',{headers:{'X-Panel-Token':token}});if(!response.ok)throw Error('Native workspace read failed');const value=await response.json(),s=value.workspace_analysis;return {status:s?.status,dirty:s?.dirty,save_id:s?.save_id,working_revision:s?.working_revision,can_close:s?.can_close};});
+  const beforeNativeSave=await readNativeWorkspace();assert.equal(beforeNativeSave.save_id,'desktop-release-export');
+  const saveCommand=await nativeApp.evaluate(({Menu})=>{const probe=globalThis.__mwbNativeReleaseProbe,start=probe.lifecycle.length,item=Menu.getApplicationMenu().items.flatMap(menu=>menu.submenu?.items??[]).find(item=>item.label==='保存分析工作区');if(!item?.click)throw Error('Native Save menu missing');item.click();const request=probe.lifecycle.slice(start).find(event=>event.kind==='renderer_action_request'&&event.action==='save');if(!request)throw Error('Native Save did not dispatch its original action');return {id:request.id,started_at:request.at,observation_start:start};});
+  let nativeSaveProof;
+  await waitForNativeReadback(async()=>{
+   const [workspaceStatus,observedSave]=await Promise.all([readNativeWorkspace(),nativeApp.evaluate((_electron,command)=>{const events=globalThis.__mwbNativeReleaseProbe.lifecycle.slice(command.observation_start);return {reply:events.find(event=>event.kind==='renderer_action_reply'&&event.id===command.id),dialogs:events.filter(event=>event.kind==='native_dialog_open')};},saveCommand)]);
+   assert.equal(observedSave.dialogs.length,0,'Native Save requires unresolved user attention: '+JSON.stringify(observedSave.dialogs));
+   if(observedSave.reply)assert.equal(observedSave.reply.ok,true,observedSave.reply.error??'Original native Save failed');
+   if(observedSave.reply?.id!==saveCommand.id||workspaceStatus.status!=='clean'||workspaceStatus.dirty!==false||workspaceStatus.can_close!==true||typeof workspaceStatus.save_id!=='string'||workspaceStatus.save_id.length===0||workspaceStatus.save_id===beforeNativeSave.save_id)return false;
+   nativeSaveProof={command_id:saveCommand.id,started_at:saveCommand.started_at,reply_at:observedSave.reply.at,previous_save_id:beforeNativeSave.save_id,...workspaceStatus};return true;
+  });
+  writeFileSync(path.join(output,'native-save.json'),JSON.stringify(nativeSaveProof,null,2)+'\n');log('native_menu_save_read_back',nativeSaveProof);
   await nativeApp.close();nativeApp=null;
+  const nativeSaved=readAnalysisWorkspace(workspace);assert.equal(nativeSaved.save_id,nativeSaveProof.save_id);assert.equal(nativeSaved.recovery_available,false);
   const nativeSnapshot=readAnalysisWorkspaceResumeSnapshot(workspace);assert.equal(nativeSnapshot.saed_study.runs[0].result.object_id,result.object_id);assert.deepEqual(objects(),stableScience);assert.equal(hash(source),sourceHash);
-  report.native={result:'PASS',version:observed.version,packaged:true,visible:true,security_preferences:observed.windows[0].preferences,ordinary_node_from_bundle:true,source_unchanged:true,scientific_objects_unchanged:true,renderer_node_access:false,native_save_read_back:true,normal_close:true};
+  report.native={result:'PASS',version:observed.version,packaged:true,visible:true,security_preferences:observed.windows[0].preferences,ordinary_node_from_bundle:true,source_unchanged:true,scientific_objects_unchanged:true,renderer_node_access:false,native_save_read_back:true,native_save:nativeSaveProof,normal_close:true};
   log('packaged_native_window_save_close',report.native);
  }else report.not_tested.push('native Electron window');
  const finalInventory=inventory(installation);assert.deepEqual(finalInventory,originalInventory,'Running the application must not mutate the installed payload');

@@ -9,6 +9,17 @@ const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{reso
 const bounded=async(promise,ms,label)=>{let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' timed out')),ms);})]);}finally{clearTimeout(timer);}};
 function loopbackSocket(value){const url=new URL(value);if(url.protocol!=='ws:'||url.hostname!=='127.0.0.1'||!url.port||url.username||url.password)throw Error('Only an observed loopback debugging endpoint is allowed');return url.href;}
 
+// Playwright waitForFunction treats a returned Promise as a truthy predicate.
+// Await each asynchronous read here and accept only an observed boolean true.
+export async function waitForNativeReadback(read,{timeout=60000,pollMs=100}={}){
+ const deadline=Date.now()+timeout;
+ while(Date.now()<deadline){
+  if(await bounded(Promise.resolve().then(read),Math.max(1,deadline-Date.now()),'Native state read')===true)return;
+  await new Promise(resolve=>setTimeout(resolve,Math.min(pollMs,Math.max(1,deadline-Date.now()))));
+ }
+ throw Error('Native state readback timed out');
+}
+
 export async function connectNodeInspector(endpoint,timeout=30000){
  const socket=new WebSocket(loopbackSocket(endpoint)),opened=deferred(),pending=new Map(),events=new Map();let serial=0,closed=false;
  const fail=error=>{opened.reject(error);for(const p of pending.values()){clearTimeout(p.timer);p.reject(error);}pending.clear();for(const e of events.values())e.reject(error);events.clear();};
@@ -117,7 +128,7 @@ export async function launchPackagedDesktop({chromium,executable,app,workspace,p
     // app.quit invokes the unchanged native before-quit/save/drain contract.
     // CDP detachment alone is never evidence of a successful application close.
     await evaluate(({app})=>{app.quit();});inspector.close();
-    let outcome;try{outcome=await bounded(exit.promise,60000,'Normal packaged application close');}
+    let outcome;try{outcome=await bounded(exit.promise,120000,'Normal packaged application close');}
     catch(error){try{const page=browser.contexts()[0]?.pages()[0];if(page)await page.screenshot({path:path.join(output,'native-close-timeout.png'),fullPage:true,timeout:5000});}catch{}persistLog();throw error;}
     assert.equal(outcome.code,0,'Native application must exit normally after app.quit');assert.equal(outcome.signal,null);
     await browser.close().catch(()=>{});persistLog();return outcome;

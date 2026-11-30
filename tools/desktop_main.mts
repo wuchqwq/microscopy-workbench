@@ -92,7 +92,10 @@ async function reviewImageScope(request:DesktopJointReviewRequest={}){
 function action(action:DesktopAction,closeFlow=false):Promise<DesktopActionReply>{
  if(nativeClosing&&!closeFlow)return Promise.resolve({ok:false,error:'正在核对退出操作；当前不接收新编辑或窗口操作。'});
  if(!window||window.isDestroyed()||!address||!isOwnedDesktopDocument(window.webContents.getURL(),address))return Promise.resolve({ok:false,error:'界面未就绪；窗口与工作编辑保持。'});
- return new Promise(resolve=>{const id=++nextAction,timer=setTimeout(()=>{pendingActions.delete(id);resolve({ok:false,error:'界面响应尚未确认；窗口保持打开，不自动重复操作。'});},15000);pendingActions.set(id,{resolve,timer});window!.webContents.send('mwb:action',{id,action});});
+ // Save verifies scientific references, and close preparation waits for an
+ // already submitted Save. Both can outlast an ordinary UI command's budget.
+ const waitMs=action==='save'||action==='prepare-close'?60000:15000;
+ return new Promise(resolve=>{const id=++nextAction,timer=setTimeout(()=>{pendingActions.delete(id);resolve({ok:false,error:'界面响应尚未确认；窗口保持打开，不自动重复操作。'});},waitMs);pendingActions.set(id,{resolve,timer});window!.webContents.send('mwb:action',{id,action});});
 }
 function menuAction(name:DesktopAction):()=>void{return ()=>{if(nativeClosing)return;void action(name).then(reply=>{if(!reply.ok)return report(reply.error??'操作未确认');}).catch(error=>report(String(error)));};}
 let hostDemoBusy=false;

@@ -209,6 +209,35 @@ test('native complete close attempt blocks new canvas, Open, Save, analysis and 
  menus[0].submenu.at(-1).click();await entered;assert.equal(owned.enabled,false);owned.attemptEdit();for(const [menu,label]of [[0,'打开图像…'],[0,'保存分析工作区'],[2,'FFT'],[3,'平铺图像窗口']])menus[menu].submenu.find(item=>item.label===label).click();await Promise.resolve();assert.equal(localD,0);assert.deepEqual(actions,['prepare-close']);assert.equal(dialogs.length,1);finishRestore();await done;assert.equal(closeCount,1);assert.deepEqual(enabled,[false,true,false,true]);assert.equal(owned.destroyed,true);
 });
 
+async function nativeActionBudgetHarness(){
+ const app=new EventEmitter(),ipcMain=new MainIpc(),actions=[],dialogs=[],timers=new Map();let menus,owned,now=0,nextTimer=0,closed=0,quits=0;
+ const settle=async()=>{for(let i=0;i<24;i++)await Promise.resolve();};
+ const schedule=(callback,ms)=>{const id=++nextTimer;timers.set(id,{at:now+ms,callback});return id;};
+ const advance=async ms=>{const target=now+ms;for(;;){const ready=[...timers.entries()].sort((a,b)=>a[1].at-b[1].at).find(([,timer])=>timer.at<=target);if(!ready)break;now=ready[1].at;timers.delete(ready[0]);ready[1].callback();await settle();}now=target;await settle();};
+ Object.assign(app,{setName(){},setPath(){},whenReady:async()=>{},quit(){quits++;},exit(){assert.fail('Unexpected startup failure');}});
+ class Window extends EventEmitter{constructor(){super();owned=this;this.enabled=true;this.webContents=new EventEmitter();Object.assign(this.webContents,{mainFrame:{},getURL:()=>this.url,send:(_channel,value)=>actions.push({id:value.id,action:value.action}),setWindowOpenHandler(){},session:{setPermissionRequestHandler(){},setPermissionCheckHandler(){}}});}async loadURL(url){this.url=url;}show(){}focus(){}isDestroyed(){return Boolean(this.destroyed);}setEnabled(value){this.enabled=value;}destroy(){this.destroyed=true;}}
+ class Backend{constructor(){this.ready=Promise.resolve({url:'http://127.0.0.1:12345/#'+'a'.repeat(48),node:process.version});}async resumeClose(){return null;}async queryDiscard(){return null;}async status(){return {...desktopClean,working_revision:17};}async close(revision){assert.equal(revision,17);closed++;}}
+ const config={node:process.execPath,workspace:root,source:path.join(root,'public.tiff'),python:process.execPath};
+ const electron={app,ipcMain,BrowserWindow:Window,Menu:{buildFromTemplate:items=>(menus=items),setApplicationMenu(){}},dialog:{async showMessageBox(_window,options){dialogs.push(options);return {response:0};},showErrorBox(){assert.fail('Unexpected startup failure');}}};
+ const source=readFileSync(path.join(root,'tools/desktop_main.mjs'),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/const electronModule = 'electron', electron = await import\(electronModule\);/,'const electron = __electron;').replaceAll('import.meta.url',JSON.stringify(new URL('../tools/desktop_main.mjs',import.meta.url).href));
+ const context=vm.createContext({...desktopContracts,DesktopCloseCoordinator,DesktopBackendClient:Backend,path,fileURLToPath,URL,existsSync:()=>true,mkdirSync(){},readDesktopOptions:()=>config,__electron:electron,process:{env:{},argv:[],stdout:{write(){}},on(){}},setTimeout:schedule,clearTimeout:id=>timers.delete(id),queueMicrotask,AggregateError});new vm.Script(source).runInContext(context);await settle();
+ return {actions,dialogs,advance,settle,click(label){const item=menus.flatMap(menu=>menu.submenu??[]).find(item=>item.label===label);assert.ok(item?.click);item.click();},reply(id){ipcMain.emit('mwb:action-result',{sender:owned.webContents,senderFrame:owned.webContents.mainFrame},{id,ok:true});},get state(){return {closed,quits,enabled:owned.enabled,destroyed:owned.isDestroyed(),timers:timers.size};}};
+}
+test('native Save and overlapping Close finish once when the original renderer work takes longer than 15 seconds',async()=>{
+ const h=await nativeActionBudgetHarness();h.click('保存分析工作区');h.click('退出');await h.settle();
+ assert.deepEqual(h.actions,[{id:1,action:'save'},{id:2,action:'prepare-close'}]);assert.equal(h.state.enabled,false);
+ await h.advance(16000);assert.equal(h.dialogs.length,0);assert.equal(h.state.closed,0);assert.equal(h.actions.length,2);
+ h.reply(1);await h.settle();await h.advance(2000);assert.equal(h.state.closed,0);h.reply(2);await h.settle();
+ assert.deepEqual(h.state,{closed:1,quits:1,enabled:true,destroyed:true,timers:0});assert.equal(h.dialogs.length,0);assert.equal(h.actions.length,2);
+});
+test('native action deadlines remain bounded and late replies never close or replay timed-out work',async()=>{
+ for(const [label,budget] of [['保存分析工作区',60000],['退出',60000],['FFT',15000]]){
+  const h=await nativeActionBudgetHarness();h.click(label);await h.settle();await h.advance(budget-1);assert.equal(h.dialogs.length,0,label);
+  await h.advance(1);assert.equal(h.dialogs.length,1,label);assert.match(h.dialogs[0].detail,/不自动重复/);assert.equal(h.state.closed,0);assert.equal(h.state.destroyed,false);
+  h.reply(h.actions[0].id);await h.settle();assert.equal(h.state.closed,0);assert.equal(h.state.quits,0);assert.equal(h.actions.length,1);assert.equal(h.state.timers,0);
+ }
+});
+
 test('desktop lifecycle DTO strips ROI drafts, notes and PNG extras without rejecting the Panel response',()=>{
  const state={...desktopClean,private_notes:'controlled fixture note',window_drafts:{one:{reason:'controlled fixture reason'}},active_window_draft:{selection:[1,2,3,4]},png_base64:'controlled fixture image bytes'},projected=desktopContracts.readWorkspaceStatus({workspace_analysis:state});assert.deepEqual(projected,desktopClean);for(const key of ['private_notes','window_drafts','active_window_draft','png_base64'])assert.equal(Object.hasOwn(projected,key),false,key);assert.equal(Object.hasOwn(state,'window_drafts'),true);for(const status of [['clean'],null,{value:'clean'}])assert.throws(()=>desktopContracts.readWorkspaceStatus({workspace_analysis:{...desktopClean,status}}),/Invalid authoritative/);
 });

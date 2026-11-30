@@ -6,7 +6,7 @@ import {mkdtempSync,readFileSync,writeFileSync,rmSync,realpathSync} from 'node:f
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
-import {injectPausedEntry,observeNativeLifecycle} from './desktop-release-inspector.mjs';
+import {injectPausedEntry,observeNativeLifecycle,waitForNativeReadback} from './desktop-release-inspector.mjs';
 
 const file=fileURLToPath(new URL('./desktop-release-native-loader.cjs',import.meta.url));
 const source=readFileSync(file,'utf8');
@@ -50,6 +50,14 @@ test('native lifecycle diagnostics observe exact IPC and dialog calls without ch
  appEvents.get('before-quit')({preventDefault:()=>assert.fail('An observer must not alter native quit')});
  assert.deepEqual(Array.from(context.__mwbNativeReleaseProbe.lifecycle,event=>event.kind),['renderer_action_request','renderer_action_reply','native_dialog_open','native_dialog_return','before-quit']);
  assert.equal(context.__mwbNativeReleaseProbe.lifecycle[1].error,'Original operation remains unresolved');assert.equal(logs.length,5);
+});
+
+test('native asynchronous readback waits through resolved and pending false before accepting true',async()=>{
+ let secondRead,releaseSecond,calls=0,finished=false;
+ const entered=new Promise(resolve=>{secondRead=resolve;}),pending=new Promise(resolve=>{releaseSecond=resolve;});
+ const checked=waitForNativeReadback(async()=>{calls++;if(calls===1)return false;if(calls===2){secondRead();return pending;}return true;},{timeout:1000,pollMs:1}).then(()=>{finished=true;});
+ await entered;assert.equal(finished,false);assert.equal(calls,2);
+ releaseSecond(false);await checked;assert.equal(calls,3);assert.equal(finished,true);
 });
 
 test('real Node inspector pauses an ESM entry, synchronously injects the hook and resumes the same entry and helper',async t=>{
