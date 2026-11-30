@@ -1,3 +1,4 @@
+import * as desktopBranding from '../lib/desktop_branding.mjs';
 // Executes the actual compiled native main entry with an Electron port.
 // This checks wiring/ownership/freezing; it is not Cocoa or real worker evidence.
 import test from 'node:test';
@@ -12,7 +13,7 @@ import {exitWithRecovery} from '../lib/desktop_recovery_exit.mjs';
 import * as contracts from '../lib/desktop_contracts.mjs';
 
 async function fixture(response){
- const app=new EventEmitter(),ipcMain=new EventEmitter(),trace=[];let menus,owned,entered,finish,quit;
+ const app=new EventEmitter(),ipcMain=Object.assign(new EventEmitter(),{handle(name,handler){assert.equal(name,'mwb:choose-scan-file');this.scanPicker=handler;}}),trace=[];let menus,owned,entered,finish,quit;
  const started=new Promise(r=>entered=r),waiting=new Promise(r=>finish=r),done=new Promise(r=>quit=r);
  Object.assign(app,{setName(){},setPath(){},whenReady:async()=>{},quit(){trace.push('quit');quit();},exit(){assert.fail('startup failure');}});
  class Window extends EventEmitter{
@@ -23,7 +24,7 @@ async function fixture(response){
  const config={node:process.execPath,workspace:path.dirname(process.execPath),source:'/public/small.tiff',python:process.execPath};
  const electron={app,ipcMain,BrowserWindow:Window,Menu:{buildFromTemplate:items=>(menus=items),setApplicationMenu(){}},dialog:{async showMessageBox(_w,options){trace.push('dialog');assert.match(options.detail,/这不是保存成功/);assert.equal(options.defaultId,1);return {response};},showErrorBox(){assert.fail('startup error');}}};
  const text=readFileSync(new URL('../tools/desktop_main.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/const electronModule = 'electron', electron = await import\(electronModule\);/,'const electron = __electron;').replaceAll('import.meta.url',JSON.stringify(new URL('../tools/desktop_main.mjs',import.meta.url).href));
- const ctx=vm.createContext({...contracts,DesktopCloseCoordinator,exitWithRecovery,DesktopBackendClient:Backend,path,fileURLToPath,URL,existsSync:()=>true,mkdirSync(){},readDesktopOptions:()=>config,__electron:electron,process:{env:{},argv:[],platform:'darwin',stdout:{write(){}},on(){}},setTimeout,clearTimeout,queueMicrotask,AggregateError});new vm.Script(text).runInContext(ctx);
+ const ctx=vm.createContext({...contracts,...desktopBranding,DesktopCloseCoordinator,exitWithRecovery,DesktopBackendClient:Backend,path,fileURLToPath,URL,existsSync:()=>true,mkdirSync(){},readDesktopOptions:()=>config,__electron:electron,process:{env:{},argv:[],platform:'darwin',stdout:{write(){}},on(){}},setTimeout,clearTimeout,queueMicrotask,AggregateError});new vm.Script(text).runInContext(ctx);
  for(let n=0;n<30;n++)await Promise.resolve();
  return {app,trace,started,done,finish,owned:()=>owned,menus:()=>menus};
 }

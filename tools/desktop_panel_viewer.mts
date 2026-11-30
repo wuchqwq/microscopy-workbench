@@ -1,6 +1,7 @@
 // The owned provider Panel remains the authority when this renderer detaches.
 import type {EventEmitter} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
+import {WINDOWS_APP_ID,desktopWindowIcon} from '../lib/desktop_branding.mjs';
 import {
  acknowledgeDesktopPanelActivation,assertDesktopPanelIntent,attachedDesktopPanelStopped,desktopPanelAddress,desktopPanelIdentity,
  desktopPanelProfile,readDesktopPanelActivation,showDesktopPanelWindow,
@@ -34,6 +35,7 @@ interface AttachedWindow extends EventEmitter {
 interface ViewerElectron {
  app:EventEmitter&{
   setName(name:string):void;
+  setAppUserModelId(id:string):void;
   setPath(name:'userData'|'sessionData'|'crashDumps',directory:string):void;
   setAppLogsPath(directory:string):void;
   requestSingleInstanceLock(data:Record<string,unknown>):boolean;
@@ -89,7 +91,7 @@ async function createViewer(input:DesktopPanelIdentity,hiddenCheck=false) {
   {label:'Microscopy Workbench',submenu:[{role:'about'},{type:'separator'},{role:'hide'},{role:'hideOthers'},{role:'unhide'},{type:'separator'},{role:'quit'}]},
   {label:'编辑',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
  ]):null);
- const window=new BrowserWindow({title:'Microscopy Workbench',width:1440,height:980,minWidth:720,minHeight:560,show:false,backgroundColor:'#171817',
+ const window=new BrowserWindow({...desktopWindowIcon(process.platform),title:'Microscopy Workbench',width:1440,height:980,minWidth:720,minHeight:560,show:false,backgroundColor:'#171817',
   // The existing renderer moves the capability into sessionStorage.
   webPreferences:{...desktopSecurityPreferences,devTools:false,partition:'mwb-attached-panel'},
  });
@@ -150,6 +152,7 @@ async function createViewer(input:DesktopPanelIdentity,hiddenCheck=false) {
 
 function useViewerProfile(input:DesktopPanelIdentity):void {
  app.setName('Microscopy Workbench');
+ if(process.platform==='win32')app.setAppUserModelId(WINDOWS_APP_ID);
  const profile=desktopPanelProfile(input);
  for(const name of ['userData','sessionData','crashDumps'] as const)app.setPath(name,profile);
  app.setAppLogsPath(profile);

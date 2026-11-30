@@ -1,6 +1,7 @@
 import path from 'node:path';
 import {existsSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {WINDOWS_APP_ID,desktopWindowIcon} from '../lib/desktop_branding.mjs';
 import type {EventEmitter} from 'node:events';
 import {DesktopBackendClient} from '../lib/desktop_backend_client.mjs';
 import {DesktopCloseCoordinator} from '../lib/desktop_lifecycle.mjs';
@@ -23,7 +24,7 @@ interface DesktopWindow extends EventEmitter {
 }
 interface MenuItem {enabled?:boolean;label?:string;role?:string;accelerator?:string;type?:'separator';click?:()=>void;submenu?:MenuItem[];}
 interface DesktopElectron {
- app:EventEmitter&{whenReady():Promise<void>;quit():void;exit(code:number):void;getVersion?():string;setName(name:string):void;setPath(name:'userData'|'sessionData'|'crashDumps',path:string):void;setAppLogsPath(path:string):void;};
+ app:EventEmitter&{whenReady():Promise<void>;quit():void;exit(code:number):void;getVersion?():string;setName(name:string):void;setAppUserModelId(id:string):void;setPath(name:'userData'|'sessionData'|'crashDumps',path:string):void;setAppLogsPath(path:string):void;};
  BrowserWindow:new(options:unknown)=>DesktopWindow;
  Menu:{buildFromTemplate(items:MenuItem[]):unknown;setApplicationMenu(menu:unknown):void;};
  dialog:{showOpenDialog(options:unknown):Promise<{canceled:boolean;filePaths:string[]}>;showMessageBox(window:DesktopWindow|undefined,options:unknown):Promise<{response:number}>;showErrorBox(title:string,message:string):void;};
@@ -32,6 +33,8 @@ interface DesktopElectron {
 const electronModule='electron',electron=await import(electronModule) as unknown as DesktopElectron;
 const {app,BrowserWindow,Menu,dialog,ipcMain}=electron;
 app.setName('Microscopy Workbench');
+if(process.platform==='win32')app.setAppUserModelId(WINDOWS_APP_ID);
+const windowIcon=desktopWindowIcon(process.platform);
 // Optional task-local profile for isolated validation; no system/global setting
 // is changed and ordinary launches retain the application's own default profile.
 if(process.env.MWB_DESKTOP_PROFILE){const profile=process.env.MWB_DESKTOP_PROFILE;if(!path.isAbsolute(profile))throw new Error('MWB_DESKTOP_PROFILE must be absolute');mkdirSync(profile,{recursive:true});app.setPath('userData',profile);for(const name of ['sessionData','crashDumps'] as const){const directory=path.join(profile,name);mkdirSync(directory,{recursive:true});app.setPath(name,directory);}const logs=path.join(profile,'logs');mkdirSync(logs,{recursive:true});app.setAppLogsPath(logs);}
@@ -76,7 +79,7 @@ async function reviewImageScope(request:DesktopJointReviewRequest={}){
   const ready=await action('prepare-joint-review');if(!ready.ok||!Number.isSafeInteger(ready.working_revision))throw Error(ready.error??'先处理图像与问题的未同步输入。');
   if(window!==ownedWindow||backend!==ownedBackend||ownedWindow.isDestroyed())throw Error('Owned workspace changed');
   receipt=request.correction?await ownedBackend.beginJointCorrection(ready.working_revision!,request.correction.text,request.correction.original_thread_id,request.correction.original_turn_id,request.selection):await ownedBackend.beginJointReview(ready.working_revision!,request.selection);const url=ownedAddress.origin+receipt.review_path;
-  ownedWindow.setEnabled(false);preview=new BrowserWindow({title:'本次图像与工具范围 · 仅本地',width:1100,height:850,show:false,webPreferences:{...desktopSecurityPreferences,javascript:false}});
+  ownedWindow.setEnabled(false);preview=new BrowserWindow({...windowIcon,title:'本次图像与工具范围 · 仅本地',width:1100,height:850,show:false,webPreferences:{...desktopSecurityPreferences,javascript:false}});
   preview.webContents.setWindowOpenHandler(()=>({action:'deny'}));preview.webContents.session.setPermissionRequestHandler((_c,_p,reply)=>reply(false));preview.webContents.session.setPermissionCheckHandler(()=>false);
   preview.webContents.on('will-navigate',(event:NativeEvent,target:string)=>{if(target!==url)event.preventDefault();});
   const inspected=new Promise<'record'|false>(resolve=>{nativeReviewDecision=reviewed=>{nativeReviewDecision=null;resolve(reviewed);};});
@@ -129,7 +132,7 @@ async function startWorkspace(config:DesktopOptions&{workspace:string;python:str
  try{
   backend=new DesktopBackendClient(config);const ready=await backend.ready;address=panelAddress(ready.url);
   const ownedBackend=backend;
-  window=new BrowserWindow({title:'Microscopy Workbench',width:1440,height:980,minWidth:720,minHeight:560,show:false,backgroundColor:'#101923',webPreferences:{...desktopSecurityPreferences,preload:fileURLToPath(new URL('./desktop_preload.cjs',import.meta.url))}});
+  window=new BrowserWindow({...windowIcon,title:'Microscopy Workbench',width:1440,height:980,minWidth:720,minHeight:560,show:false,backgroundColor:'#101923',webPreferences:{...desktopSecurityPreferences,preload:fileURLToPath(new URL('./desktop_preload.cjs',import.meta.url))}});
   const ownedWindow=window;
   window.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));window.webContents.session.setPermissionCheckHandler(()=>false);
   window.webContents.setWindowOpenHandler(()=>({action:'deny'}));

@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'packaging/**'
+      - 'assets/macos/**'
+      - 'assets/windows/**'
       - 'tools/*desktop*'
       - 'lib/desktop*'
       - 'tests/*desktop*'
@@ -70,7 +72,7 @@ jobs:
           python -B tests/test_package_desktop.py
           python -B tests/test_desktop_release.py
           node --test tests/desktop-release-loader.test.mjs
-          node --test dist/tests/desktop-bundle.test.mjs dist/tests/desktop-contracts.test.mjs dist/tests/desktop-panel-activation.test.mjs dist/tests/desktop-panel-viewer.test.mjs
+          node --test dist/tests/desktop-bundle.test.mjs dist/tests/desktop-contracts.test.mjs dist/tests/desktop-panel-activation.test.mjs dist/tests/desktop-panel-viewer.test.mjs dist/tests/desktop-joint.test.mjs dist/tests/desktop-recovery-native.test.mjs
       - name: Build, relocate, run native science/UI, and verify the distribution
         env:
           MICROSCOPY_PLAYWRIGHT_MODULE: ${{ runner.temp }}/mwb-test-driver/node_modules/playwright-core/index.mjs

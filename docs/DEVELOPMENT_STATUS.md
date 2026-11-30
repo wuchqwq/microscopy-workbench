@@ -2,9 +2,24 @@
 
 [English](DEVELOPMENT_STATUS.md) · [简体中文](DEVELOPMENT_STATUS.zh-CN.md) · [Project overview](../README.md)
 
-## Current verified mainline baseline: 2026-11-29
+## Desktop release update: 2026-11-30
 
-This is the current implementation index, checked against the main baseline [9d980e5b991b531d14cd9dc7a835ac97f56bb493](https://github.com/wuchqwq/microscopy-workbench/commit/9d980e5b991b531d14cd9dc7a835ac97f56bb493) on 2026-11-29. The earlier [c69424ac25a35efd816d68cacd5904f5381c7485](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485), merged on 2026-11-04, is a historical snapshot; it is not this baseline, this documentation patch's PR HEAD, or a future merge commit.
+[Version 0.2.0](https://github.com/wuchqwq/microscopy-workbench/releases/tag/v0.2.0)
+has been published with macOS Apple silicon and Windows x64 distributions,
+bundled runtimes, checksums and platform evidence. The Mac app is ad-hoc signed;
+the Windows app has no project Authenticode signature. See the
+[latest published release](https://github.com/wuchqwq/microscopy-workbench/releases/latest)
+and [desktop installation guide](DESKTOP_RELEASE.md). The
+[0.2.1 notes](RELEASE_NOTES_0.2.1.md) describe the Windows icon repair; its
+publication status is established by the release page, not by this source file.
+
+The dated audit below is retained. Its then-current release lookup and platform
+limits are historical observations, superseded only within the scope of later
+release evidence.
+
+## Implementation audit: 2026-11-29
+
+This implementation index was checked against the main baseline [9d980e5b991b531d14cd9dc7a835ac97f56bb493](https://github.com/wuchqwq/microscopy-workbench/commit/9d980e5b991b531d14cd9dc7a835ac97f56bb493) on 2026-11-29. The earlier [c69424ac25a35efd816d68cacd5904f5381c7485](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485), merged on 2026-11-04, is a historical snapshot; it is not this baseline, this documentation patch's PR HEAD, or a future merge commit.
 
 [PR #131](https://github.com/wuchqwq/microscopy-workbench/pull/131) preserves the reviewed workbench stack through #130 and its dependency history. Its merge message explicitly excludes independent [PR #105](https://github.com/wuchqwq/microscopy-workbench/pull/105) and the separate STEM candidate. The GitHub latest-release API returned 404 at this check; the historical tag `baseline/mac-core-20261101` exists, so this is not a claim that no tag exists. Source admission does not create new numerical, Agent, native-platform or real-specimen acceptance evidence.
 

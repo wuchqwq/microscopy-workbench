@@ -23,21 +23,21 @@ Microscopy Workbench 从原始显微图像和衍射数据出发，将图像浏�
 
 ### macOS 与 Windows 桌面版
 
-首个正式桌面发行版 **v0.2.0** 已提供以下安装文件。后续版本请从 [GitHub Releases](https://github.com/wuchqwq/microscopy-workbench/releases/latest) 获取。
+桌面版 **v0.2.1** 的安装文件见下表；实际公开版本以发布页为准。后续版本请从 [GitHub Releases](https://github.com/wuchqwq/microscopy-workbench/releases/latest) 获取。
 
-| 平台 | 下载 v0.2.0 | 使用方式 |
+| 平台 | 下载 v0.2.1 | 使用方式 |
 | --- | --- | --- |
-| macOS · Apple Silicon (arm64) | [DMG 安装包](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64.dmg) | 将应用复制到 Applications 后打开 |
-| Windows · x64 | [EXE 安装包](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-setup.exe) | 安装后从快捷方式启动 |
-| Windows · x64 | [ZIP 便携版](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64.zip) | 完整解压后运行应用 |
+| macOS · Apple Silicon (arm64) | [DMG 安装包](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-macos-arm64.dmg) | 将应用复制到 Applications 后打开 |
+| Windows · x64 | [EXE 安装包](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-windows-x64-setup.exe) | 安装后从快捷方式启动 |
+| Windows · x64 | [ZIP 便携版](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-windows-x64.zip) | 完整解压后运行应用 |
 
 发行包已内置 Electron、Node 和 CPU 科学计算 Python 环境，无须另装依赖、下载源码或登录 AI 账号即可进行本地图像分析。
 
 首次打开时，选择**应用安装目录之外**的分析工作区，再打开原始图像。选择 ROI 后即可尝试 FFT 或测量；关闭前明确保存工作区，下次选择同一目录继续。升级前备份完整工作区，保留原始数据路径。
 
-**安装注意：**0.2.0 暂不提供 Intel Mac 安装包；Linux 使用源码安装。Mac 为 ad-hoc 签名，尚未进行 Developer ID 签名和 Apple 公证；Windows 未由本项目进行 Authenticode 签名。请先核对下载来源和 [SHA256SUMS.txt](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/SHA256SUMS.txt)，再按系统提示和[中文安装指南](docs/DESKTOP_RELEASE.md#中文快速开始)操作。实际验收系统版本以发布页的证据记录为准。
+**安装注意：**0.2.1 暂不提供 Intel Mac 安装包；Linux 使用源码安装。Mac 为 ad-hoc 签名，尚未进行 Developer ID 签名和 Apple 公证；Windows 未由本项目进行 Authenticode 签名。请先核对下载来源和 [SHA256SUMS.txt](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/SHA256SUMS.txt)，再按系统提示和[中文安装指南](docs/DESKTOP_RELEASE.md#中文快速开始)操作。实际验收系统版本以发布页的证据记录为准。
 
-[版本说明](docs/RELEASE_NOTES_0.2.0.md) · [安装与升级指南](docs/DESKTOP_RELEASE.md#中文快速开始)
+[版本说明](docs/RELEASE_NOTES_0.2.1.md) · [安装与升级指南](docs/DESKTOP_RELEASE.md#中文快速开始)
 
 ### 源码安装与 Linux
 
@@ -118,7 +118,7 @@ npm run inspect -- --source /absolute/path/to/image.tiff \
 - PtyRAD GPU 重构和材料相场 PDE 求解器尚未接入；PtyRAD 重构需独立配置环境。
 - 桌面版不内嵌真实模型会话或认证凭据；外部 Agent 需单独配置。
 
-[开发状态](docs/DEVELOPMENT_STATUS.zh-CN.md)和[发布说明](docs/RELEASE_NOTES_0.2.0.md)区分实现范围与验证证据。开发时遵循 [AGENTS.md](AGENTS.md) 和[定向回归](docs/CI_SCOPED_REGRESSION.md)，按改动层及受影响合同选择测试。
+[开发状态](docs/DEVELOPMENT_STATUS.zh-CN.md)和[发布说明](docs/RELEASE_NOTES_0.2.1.md)区分实现范围与验证证据。开发时遵循 [AGENTS.md](AGENTS.md) 和[定向回归](docs/CI_SCOPED_REGRESSION.md)，按改动层及受影响合同选择测试。
 
 ## 文档导航
 

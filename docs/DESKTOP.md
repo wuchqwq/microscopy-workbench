@@ -1,5 +1,8 @@
 # Windows 桌面开发机试用入口
 
+本文记录源码桌面入口及其阶段二验收。已打包的 macOS / Windows 应用及安装、
+升级说明见[桌面发行指南](DESKTOP_RELEASE.md)；下文的阶段二限制保留其历史范围。
+
 这是阶段二的独立窗口和生命周期实现。它复用现有 TypeScript Image Panel、Inspector 与科学 provider，不是独立科学引擎。项目保持 MIT 开源；Electron、Node、Chromium 等依赖保留各自许可证。
 
 ## 安装开发依赖与启动

@@ -15,9 +15,11 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/"tools"))
 SPEC = importlib.util.spec_from_file_location("package_desktop", ROOT/"tools/package_desktop.py")
 packager = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(packager)
+import desktop_windows_branding as windows_branding
 
 
 def binary_bytes(platform, arch):
@@ -97,6 +99,30 @@ class NativeHeaders(unittest.TestCase):
             packager.check_tree(payload)
 
 
+class WindowsIconReadback(unittest.TestCase):
+    """Resource-selection and pixel-identity contracts; Win32 reads run in CI."""
+
+    def test_explicit_installer_group_and_metadata_normalization_keep_pixel_identity_strict(self):
+        icon = ROOT/"assets/windows/MicroscopyWorkbench.ico"
+        frames = windows_branding.icon_frames(icon)
+        normalized = [{**frame, "planes": 1} for frame in frames]
+        group = {"name": "MAINICON", "language": 1033, "frames": normalized}
+        auxiliary = {"name": "Z_GROUPICON", "language": 1033, "frames": []}
+        with patch.object(windows_branding, "_resource_groups", return_value=[auxiliary, group]):
+            result = windows_branding.verify_icon_resources(Path("readback-stub.exe"), icon, group_name="MAINICON")
+            self.assertEqual(result["sizes"], [16, 24, 32, 48, 64, 128, 256])
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                windows_branding.verify_icon_resources(Path("readback-stub.exe"), icon)
+            with self.assertRaisesRegex(ValueError, "missing"):
+                windows_branding.verify_icon_resources(Path("readback-stub.exe"), icon, group_name="WRONG")
+        # A retained old/default artwork or one missing size cannot qualify,
+        # even if another resource elsewhere has the expected project image.
+        for wrong_frames in (normalized[:-1], [{**normalized[0], "data": b"other icon pixels"}, *normalized[1:]]):
+            with patch.object(windows_branding, "_resource_groups", return_value=[{**group, "frames": wrong_frames}]):
+                with self.assertRaisesRegex(ValueError, "differs"):
+                    windows_branding.verify_icon_resources(Path("readback-stub.exe"), icon)
+
+
 class DesktopAssembly(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="desktop package 合成 ")
@@ -107,6 +133,9 @@ class DesktopAssembly(unittest.TestCase):
         for directory in (self.runtime, self.electron, self.node, self.python, self.materials):
             directory.mkdir()
         write(self.runtime/"package.json", json.dumps({"name": "microscopy-workbench", "version": "0.2.0"}))
+        write(self.runtime/"assets/windows/MicroscopyWorkbench.ico", (ROOT/"assets/windows/MicroscopyWorkbench.ico").read_bytes())
+        self.editor = self.root/"resedit-cli.js"
+        write(self.editor, b"Synthetic editor fixture; not executable")
         for name in ("tools/desktop_bundle_entry.mjs", "lib/desktop_bundle.mjs", "tools/probe_science_dependencies.py",
                      "tools/image_workspace.py", "server.mjs", "science-server.mjs", "ui/image-panel/index.html",
                      "crystallography/hexagonal.py", "requirements-desktop.txt", "requirements-images.txt", "LICENSE", "BUILD.json"):
@@ -151,7 +180,8 @@ class DesktopAssembly(unittest.TestCase):
         return packager.parser().parse_args([
             "--runtime", str(self.runtime), "--electron-dist", str(self.electron), "--node-root", str(self.node),
             "--python-root", str(self.python), "--output", str(output), "--platform", platform, "--arch", arch,
-            "--version", "0.2.0", "--source-sha", "e"*40, "--third-party-materials", str(self.materials)])
+            "--version", "0.2.0", "--source-sha", "e"*40, "--third-party-materials", str(self.materials),
+            "--resource-editor", str(self.editor)])
 
     def fake_native_probes(self, app, platform, arch, paths):
         # Explicit test double: native processes are verified in OS release CI.
@@ -165,8 +195,22 @@ class DesktopAssembly(unittest.TestCase):
                 "dependencies": {"scope": "test_double_not_platform_evidence", "groups": {}}}
 
     def assemble(self, args):
-        with patch.object(packager, "_check_host"), patch.object(packager, "native_probes", side_effect=self.fake_native_probes):
+        with patch.object(packager, "_check_host"), patch.object(packager, "native_probes", side_effect=self.fake_native_probes), \
+             patch.object(packager, "brand_windows_executable", side_effect=self.fake_branding):
             return packager.assemble(args)
+
+    def fake_branding(self, executable, icon, version, product_name, editor, node):
+        # Synthetic headers have no PE resources. Real resource readback is a
+        # separate mandatory check on the native release artifacts.
+        self.assertTrue(executable.is_relative_to(self.root))
+        self.assertFalse(executable.is_relative_to(self.electron))
+        self.assertEqual(executable.name, product_name+".exe")
+        self.assertEqual((version, editor), ("0.2.0", self.editor))
+        self.assertEqual(node.name, "node.exe")
+        self.assertTrue(node.is_file())
+        self.assertEqual(icon.read_bytes(), (self.runtime/"assets/windows/MicroscopyWorkbench.ico").read_bytes())
+        executable.write_bytes(executable.read_bytes()+b"SYNTHETIC-BRANDING-BOUNDARY")
+        return {"result": "SYNTHETIC_TEST_DOUBLE_NOT_NATIVE_EVIDENCE"}
 
     def assert_payload(self, args):
         original = {str(file.relative_to(self.root)): packager.sha256(file) for source in
@@ -228,10 +272,29 @@ class DesktopAssembly(unittest.TestCase):
         self.assert_payload(self.inputs("darwin", "x64"))
 
     def test_windows_native_payload_renames_executable_and_crash_helper(self):
-        outer, _ = self.assert_payload(self.inputs("win32", "x64"))
+        outer, app = self.assert_payload(self.inputs("win32", "x64"))
         self.assertTrue((outer/"Microscopy Workbench.exe").is_file())
         self.assertTrue((outer/"Microscopy Workbench_wer.dll").is_file())
         self.assertFalse((outer/"electron.exe").exists())
+        self.assertTrue((app/"runtime/assets/windows/MicroscopyWorkbench.ico").is_file())
+        native = json.loads((app/"NATIVE-PRE-SIGN-SHA256.json").read_text())
+        self.assertEqual(native["Microscopy Workbench.exe"]["pre_sign_sha256"], packager.sha256(outer/"Microscopy Workbench.exe"))
+        self.assertNotEqual(native["Microscopy Workbench.exe"]["pre_sign_sha256"], packager.sha256(self.electron/"electron.exe"))
+
+    def test_windows_missing_icon_or_editor_and_failed_branding_prevent_output(self):
+        args = self.inputs("win32", "x64")
+        args.resource_editor = None
+        with self.assertRaisesRegex(ValueError, "--resource-editor"):
+            self.assemble(args)
+        args.resource_editor = str(self.editor)
+        with patch.object(packager, "_check_host"), patch.object(packager, "brand_windows_executable", side_effect=ValueError("Icon resource update failed")):
+            with self.assertRaisesRegex(ValueError, "Icon resource"):
+                packager.assemble(args)
+        self.assertFalse(Path(args.output).exists())
+        (self.runtime/"assets/windows/MicroscopyWorkbench.ico").unlink()
+        with self.assertRaisesRegex(ValueError, "ordinary absolute file"):
+            self.assemble(args)
+        self.assertFalse(Path(args.output).exists())
 
     def test_existing_output_and_version_mismatch_leave_inputs_untouched(self):
         args = self.inputs("win32", "x64")
@@ -260,7 +323,8 @@ class DesktopAssembly(unittest.TestCase):
 
     def test_probe_failure_and_missing_skill_never_publish(self):
         args = self.inputs("win32", "x64")
-        with patch.object(packager, "_check_host"), patch.object(packager, "native_probes", side_effect=ValueError("Unusable copied SciPy")):
+        with patch.object(packager, "_check_host"), patch.object(packager, "native_probes", side_effect=ValueError("Unusable copied SciPy")), \
+             patch.object(packager, "brand_windows_executable", side_effect=self.fake_branding):
             with self.assertRaisesRegex(ValueError, "SciPy"):
                 packager.assemble(args)
         self.assertFalse(Path(args.output).exists())

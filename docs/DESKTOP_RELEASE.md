@@ -1,8 +1,8 @@
 # Desktop installation and upgrades
 
 [Latest release](https://github.com/wuchqwq/microscopy-workbench/releases/latest)
-· [Version 0.2.0](https://github.com/wuchqwq/microscopy-workbench/releases/tag/v0.2.0)
-· [Release notes](RELEASE_NOTES_0.2.0.md)
+· [Version 0.2.1](https://github.com/wuchqwq/microscopy-workbench/releases/tag/v0.2.1)
+· [Release notes](RELEASE_NOTES_0.2.1.md)
 · [中文快速开始](#中文快速开始)
 
 The macOS Apple silicon and Windows x64 desktop distributions carry Electron, an ordinary Node
@@ -13,7 +13,7 @@ application directory and save your research in a directory you choose elsewhere
 
 ## Choose a download
 
-Version 0.2.0 provides macOS **Apple silicon (arm64)** and **Windows x64** builds.
+Version 0.2.1 provides macOS **Apple silicon (arm64)** and **Windows x64** builds.
 Linux remains available through the [source installation](INSTALL.md).
 
 **Intel Mac packages are not provided in this release.** The pinned Numba
@@ -23,11 +23,11 @@ platform to community support from Numba 0.63. See the
 A custom source-built profile needs its own validation. This release retains
 the full CPU dependency profile on its two published targets.
 
-| Computer / format | Version 0.2.0 asset | Open after installation |
+| Computer / format | Version 0.2.1 asset | Open after installation |
 | --- | --- | --- |
-| Mac with Apple silicon, DMG | [microscopy-workbench-0.2.0-macos-arm64.dmg](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64.dmg) | `Microscopy Workbench.app` |
-| Windows x64, per-user installer | [microscopy-workbench-0.2.0-windows-x64-setup.exe](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-setup.exe) | Installed Microscopy Workbench shortcut |
-| Windows x64, portable directory | [microscopy-workbench-0.2.0-windows-x64.zip](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64.zip) | `MicroscopyWorkbench\Microscopy Workbench.exe` |
+| Mac with Apple silicon, DMG | [microscopy-workbench-0.2.1-macos-arm64.dmg](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-macos-arm64.dmg) | `Microscopy Workbench.app` |
+| Windows x64, per-user installer | [microscopy-workbench-0.2.1-windows-x64-setup.exe](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-windows-x64-setup.exe) | Installed Microscopy Workbench shortcut |
+| Windows x64, portable directory | [microscopy-workbench-0.2.1-windows-x64.zip](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-windows-x64.zip) | `MicroscopyWorkbench\Microscopy Workbench.exe` |
 
 The release page records the exact source commit, component versions and tested
 runner operating systems. An architecture match does not establish support for
@@ -36,20 +36,20 @@ to a different OS version or managed laboratory computer.
 
 ### Check the downloaded file
 
-Download [SHA256SUMS.txt](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/SHA256SUMS.txt)
+Download [SHA256SUMS.txt](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/SHA256SUMS.txt)
 from the same release. Calculate the SHA-256 of the file you downloaded and
 compare it with the line for that exact filename.
 
 On macOS, for example:
 
 ```sh
-shasum -a 256 ~/Downloads/microscopy-workbench-0.2.0-macos-arm64.dmg
+shasum -a 256 ~/Downloads/microscopy-workbench-0.2.1-macos-arm64.dmg
 ```
 
 In Windows PowerShell:
 
 ```powershell
-Get-FileHash "$HOME\Downloads\microscopy-workbench-0.2.0-windows-x64-setup.exe" -Algorithm SHA256
+Get-FileHash "$HOME\Downloads\microscopy-workbench-0.2.1-windows-x64-setup.exe" -Algorithm SHA256
 ```
 
 The checksum detects a different or damaged download. It is not a Developer ID,
@@ -90,6 +90,11 @@ source and checksum, use the prompt's **More info → Run anyway** option if it 
 available and you choose to continue. Organization policy can prevent that
 option; use your administrator's approved installation route instead. See
 [Microsoft's explanation of SmartScreen reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+
+Version 0.2.1 uses the project icon in the executable, setup program, installed
+shortcut and application windows. If a shortcut pinned before the upgrade still
+shows the old icon after closing the old app, unpin it and pin the newly
+installed Microscopy Workbench shortcut again.
 
 ## First workspace and a short check
 
@@ -198,14 +203,14 @@ instrument calibration or real-specimen accuracy.
 
 | Target | Published evidence |
 | --- | --- |
-| macOS arm64 | [macos-arm64-evidence.json](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64-evidence.json) |
-| Windows x64 | [windows-x64-evidence.json](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-evidence.json) |
+| macOS arm64 | [macos-arm64-evidence.json](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-macos-arm64-evidence.json) |
+| Windows x64 | [windows-x64-evidence.json](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-windows-x64-evidence.json) |
 
 Project code is MIT-licensed. Bundled third-party components retain their own
 licenses and notices. Matching materials accompany each platform:
 
-- [macOS arm64 source materials](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64-sources.tar.gz)
-- [Windows x64 source materials](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-sources.tar.gz)
+- [macOS arm64 source materials](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-macos-arm64-sources.tar.gz)
+- [Windows x64 source materials](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.1/microscopy-workbench-0.2.1-windows-x64-sources.tar.gz)
 
 Keep the bundled third-party notices when redistributing an unmodified package.
 The source archives and their inventories describe the included component
@@ -219,7 +224,7 @@ versions; optional packages installed separately need their own provenance.
 `windows-x64.zip` 后运行其中的 `Microscopy Workbench.exe`。发行包自带 Node、
 Python 和 Electron，无须另配开发环境；Linux 继续使用[源码安装](INSTALL.md)。
 
-**0.2.0 不提供 Intel Mac 发行包。**本次固定的 Numba 版本没有官方 Intel Mac
+**0.2.1 不提供 Intel Mac 发行包。**本次固定的 Numba 版本没有官方 Intel Mac
 二进制发行物，见[上游支持说明](https://numba.readthedocs.io/en/0.64.0/reference/deprecation.html#deprecation-of-macos-x86-64-intel-platform-support)。
 自行从源码构建的环境需要单独验证。正式发布的两个目标保留完整 CPU 科学依赖，
 包括 diffsims。
@@ -231,6 +236,10 @@ Mac 打开 DMG 后，将 **Microscopy Workbench.app** 复制到 Applications，�
 Windows 安装包未由本项目进行 Authenticode 签名；若 SmartScreen 提示无法识别，
 同样先核对来源和校验和，再使用系统允许的 **更多信息 → 仍要运行**。实验室管理
 策略禁止继续时，使用管理员批准的部署路径。
+
+0.2.1 统一了 Windows 主程序、安装器、应用快捷方式和窗口的项目图标。如果旧版
+固定在任务栏上的快捷方式仍显示旧图标，先关闭旧应用，再取消固定并重新固定新
+安装的 Microscopy Workbench 快捷方式。
 
 首次打开时，选择**应用目录之外**的分析工作区，再选择原始图像。建议每项分析
 单独建一个目录，例如“文档/MicroscopyWorkspaces/sample-01”。计算结果、显示图和

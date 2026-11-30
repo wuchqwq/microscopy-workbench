@@ -2,9 +2,22 @@
 
 [简体中文](DEVELOPMENT_STATUS.zh-CN.md) · [English](DEVELOPMENT_STATUS.md) · [项目概览](../README.zh-CN.md)
 
-## 当前核实主线基线：2026-11-29
+## 桌面发行更新：2026-11-30
 
-本页是当前实现索引，已于 2026-11-29 通过 GitHub 连接器核对主线基线 [9d980e5b991b531d14cd9dc7a835ac97f56bb493](https://github.com/wuchqwq/microscopy-workbench/commit/9d980e5b991b531d14cd9dc7a835ac97f56bb493)。较早、于 2026-11-04 合并的 [c69424ac25a35efd816d68cacd5904f5381c7485](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485) 是历史快照，不是本基线、本次文档补丁的 PR HEAD，也不是未来合并提交。
+[v0.2.0](https://github.com/wuchqwq/microscopy-workbench/releases/tag/v0.2.0)
+已正式发布 macOS Apple 芯片和 Windows x64 发行包，附带运行时、校验和与平台验收
+记录。Mac 为 ad-hoc 签名；Windows 尚无本项目的 Authenticode 签名。下载请看
+[最新公开发行](https://github.com/wuchqwq/microscopy-workbench/releases/latest)和
+[桌面安装指南](DESKTOP_RELEASE.md#中文快速开始)。[0.2.1 说明](RELEASE_NOTES_0.2.1.md)
+记录 Windows 图标修复；是否已发布以实际 Release 页面为准，不以源码中存在说明
+文件为依据。
+
+下方保留原日期的核查记录。当时的 Release 查询结果和平台边界属于历史观察，
+只有后续发行证据明确覆盖的范围才被更新。
+
+## 主线核查记录：2026-11-29
+
+本实现索引已于 2026-11-29 通过 GitHub 连接器核对主线基线 [9d980e5b991b531d14cd9dc7a835ac97f56bb493](https://github.com/wuchqwq/microscopy-workbench/commit/9d980e5b991b531d14cd9dc7a835ac97f56bb493)。较早、于 2026-11-04 合并的 [c69424ac25a35efd816d68cacd5904f5381c7485](https://github.com/wuchqwq/microscopy-workbench/commit/c69424ac25a35efd816d68cacd5904f5381c7485) 是历史快照，不是本基线、本次文档补丁的 PR HEAD，也不是未来合并提交。
 
 [PR #131](https://github.com/wuchqwq/microscopy-workbench/pull/131)保留了至 #130 的已审查工作台栈及依赖历史。合并说明明确排除独立 [PR #105](https://github.com/wuchqwq/microscopy-workbench/pull/105)和另行开发的 STEM 候选。本次核查中 GitHub latest-release API 返回 404；但历史标签 `baseline/mac-core-20261101` 存在，因此不能写成“没有任何 tag”。源代码合入不产生新的数值、Agent、原生平台或真实样品验收证据。
 
