@@ -36,6 +36,33 @@ def api(path, allow_missing=False):
     return json.loads(value) if value is not None else None
 
 
+def release_by_tag(repository, tag, allow_missing=False):
+    # REST /releases/tags/{tag} only resolves published releases. A draft can
+    # have a pending tag with no Git ref yet; GraphQL resolves that draft and
+    # gives us the stable REST release ID needed for assets and their digests.
+    owner, name = repository.split('/', 1)
+    query = ('query($owner:String!,$name:String!,$tag:String!){'
+             'repository(owner:$owner,name:$name){release(tagName:$tag){databaseId}}}')
+    response = json.loads(gh(['api', 'graphql', '-f', 'query=' + query,
+                             '-f', 'owner=' + owner, '-f', 'name=' + name, '-f', 'tag=' + tag]))
+    data = response.get('data')
+    repo = data.get('repository') if isinstance(data, dict) else None
+    if response.get('errors') or not isinstance(repo, dict):
+        raise RuntimeError('Release lookup could not verify the repository')
+    release = repo.get('release')
+    if release is None:
+        if allow_missing:
+            return None
+        raise RuntimeError('Expected release is not available by its pending or published tag')
+    release_id = release.get('databaseId') if isinstance(release, dict) else None
+    if type(release_id) is not int or release_id <= 0:
+        raise RuntimeError('Release lookup did not return a valid database ID')
+    current = api('repos/' + repository + '/releases/' + str(release_id))
+    if current.get('id') != release_id or current.get('tag_name') != tag:
+        raise ValueError('Release ID no longer identifies the expected tag')
+    return current
+
+
 def validate_assets(directory, version, source_sha):
     expected = {'SHA256SUMS.txt'}
     for target in TARGETS:
@@ -135,7 +162,7 @@ def publish(directory, repository, source_sha):
         raise ValueError('Unexpected release manifest')
     assets = validate_assets(directory, version, source_sha)
     wait_main_checks(repository, source_sha)
-    existing = api('repos/' + repository + '/releases/tags/' + tag, allow_missing=True)
+    existing = release_by_tag(repository, tag, allow_missing=True)
     existing_tag = tag_commit(repository, tag)
     if existing_tag is not None and existing_tag != source_sha:
         raise ValueError('Existing release tag points to a different commit; no overwrite allowed')
@@ -150,7 +177,10 @@ def publish(directory, repository, source_sha):
             '--title', 'Microscopy Workbench ' + version, '--notes-file', str(note_file)])
     # Resume only an exact same-commit draft. Never clobber an asset; verify any
     # upload already present before deciding it can be retained.
-    current = api('repos/' + repository + '/releases/tags/' + tag)
+    current = release_by_tag(repository, tag) if existing is None else existing
+    if not current['draft'] or current['target_commitish'] != source_sha:
+        raise ValueError('Release is no longer an exact same-commit draft; left untouched')
+    release_path = 'repos/' + repository + '/releases/' + str(current['id'])
     known = {asset['name']: asset for asset in current['assets']}
     if set(known) - {file.name for file in assets}:
         raise ValueError('Draft contains unexpected assets; left untouched for review')
@@ -161,7 +191,9 @@ def publish(directory, repository, source_sha):
                 raise ValueError('Existing draft asset differs: ' + file.name)
         else:
             gh(['release', 'upload', tag, str(file), '--repo', repository])
-    current = api('repos/' + repository + '/releases/tags/' + tag)
+    current = api(release_path)
+    if not current['draft'] or current['tag_name'] != tag or current['target_commitish'] != source_sha:
+        raise ValueError('Release changed during upload; publication refused')
     remote = {asset['name']: asset for asset in current['assets']}
     if set(remote) != {file.name for file in assets}:
         raise ValueError('Uploaded release asset set is incomplete')

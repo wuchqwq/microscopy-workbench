@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {existsSync,lstatSync,mkdirSync,readdirSync,readFileSync,readlinkSync,realpathSync,writeFileSync,openSync,readSync,closeSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {launchPackagedDesktop} from './desktop-release-inspector.mjs';
 
 const parameters={};
 for(let i=2;i<process.argv.length;i++){
@@ -103,8 +104,8 @@ tifffile.imwrite(sys.argv[1],a,photometric='minisblack',metadata=None)
  log('real_mcp_panel_cli_save_reopen_export',{d_nm:2,angle_deg:90,source_unchanged:true,original_request_recovered:true,cif_provider_available:true,result_object_id:result.object_id});
  if(parameters.native){
   const driver=process.env.MICROSCOPY_PLAYWRIGHT_MODULE;assert.ok(path.isAbsolute(driver??''),'--native requires MICROSCOPY_PLAYWRIGHT_MODULE');
-  const {_electron}=await import(pathToFileURL(driver).href);const loader=fileURLToPath(new URL('./desktop-release-native-loader.cjs',import.meta.url));
-  nativeApp=await _electron.launch({executablePath:electron,args:['-r',loader,'--workspace',workspace],env:{...process.env,MWB_DESKTOP_PROFILE:profile},cwd:output,timeout:180000});
+  const {chromium}=await import(pathToFileURL(driver).href);const loader=fileURLToPath(new URL('./desktop-release-native-loader.cjs',import.meta.url));
+  nativeApp=await launchPackagedDesktop({chromium,executable:electron,app,workspace,profile,loader,output,env:{...process.env},timeout:180000});
   const page=await nativeApp.firstWindow({timeout:180000});await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/(?:#[a-f0-9]{48})?$/,{waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>{const name=document.querySelector('#source-name');return Boolean(window.workbenchDesktop&&name&&name.textContent?.trim()&&name.textContent!=='正在读取图像来源…');},null,{timeout:60000});
   const observed=await nativeApp.evaluate(({app,BrowserWindow})=>({version:app.getVersion(),packaged:app.isPackaged,windows:BrowserWindow.getAllWindows().map(window=>({visible:window.isVisible(),preferences:Object.fromEntries(['sandbox','contextIsolation','nodeIntegration','webSecurity','allowRunningInsecureContent','webviewTag'].map(key=>[key,window.webContents.getLastWebPreferences()[key]]))})),spawns:globalThis.__mwbNativeReleaseProbe.spawns}));
   assert.equal(observed.version,metadata.version);assert.equal(observed.packaged,true);assert.equal(observed.windows.length,1);assert.equal(observed.windows[0].visible,true);
@@ -128,4 +129,4 @@ tifffile.imwrite(sys.argv[1],a,photometric='minisblack',metadata=None)
  log('installed_payload_unchanged',{files:Object.keys(finalInventory).length});
  report.result='PASS';report.status='PASS';writeReport();console.log(JSON.stringify({result:'PASS',report:path.join(output,'report.json')}));
 }catch(error){report.result='FAIL';report.status='FAIL';report.error=String(error?.stack??error);writeReport();throw error;}
-finally{if(client)await client.close();if(backend)await backend.abnormalDrain();if(nativeApp)await nativeApp.close();}
+finally{if(client)await client.close();if(backend)await backend.abnormalDrain();if(nativeApp)try{await nativeApp.close();}catch{await nativeApp.abort();}}

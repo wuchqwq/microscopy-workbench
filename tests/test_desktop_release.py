@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import os
+from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 import tarfile
@@ -26,6 +27,74 @@ prepare = module('prepare_desktop_runtimes')
 publish = module('publish_desktop_release')
 sys.modules['prepare_desktop_runtimes'] = prepare
 build = module('build_desktop_release')
+
+
+class ReleaseApi:
+    """GitHub contract: pending-tag drafts exist by ID, never at REST /tags/."""
+
+    def __init__(self, sha, draft=None):
+        self.sha = sha
+        self.calls = []
+        self.release = self.record(draft) if draft is not None else None
+        self.tag_sha = sha if draft is False else None
+
+    def record(self, draft):
+        return {'id': 314, 'tag_name': 'v0.2.0', 'target_commitish': self.sha,
+                'draft': draft, 'prerelease': False, 'assets': [],
+                'html_url': 'https://github.com/wuchqwq/microscopy-workbench/releases/tag/v0.2.0'}
+
+    @staticmethod
+    def asset(file):
+        return {'name': file.name, 'size': file.stat().st_size,
+                'digest': 'sha256:' + hashlib.sha256(file.read_bytes()).hexdigest()}
+
+    def __call__(self, args, allow_missing=False):
+        self.calls.append(args)
+        if args[:2] == ['api', 'graphql']:
+            assert any('release(tagName:$tag){databaseId}' in arg for arg in args)
+            assert 'tag=v0.2.0' in args
+            result = {'databaseId': self.release['id']} if self.release else None
+            return json.dumps({'data': {'repository': {'release': result}}})
+        if args[0] == 'api':
+            route = args[1]
+            if route.endswith('/check-runs?per_page=100'):
+                assert '/commits/' + self.sha + '/' in route
+                return json.dumps({'check_runs': [
+                    {'id': 1, 'name': 'CI scope gate', 'status': 'completed', 'conclusion': 'success'},
+                    {'id': 2, 'name': 'F3b scope gate', 'status': 'completed', 'conclusion': 'success'}]})
+            if route.endswith('/git/ref/tags/v0.2.0'):
+                if self.tag_sha is not None:
+                    return json.dumps({'object': {'type': 'commit', 'sha': self.tag_sha}})
+                assert allow_missing
+                return None
+            if route.endswith('/releases/314'):
+                assert self.release is not None
+                return json.dumps(self.release)
+            if route.endswith('/releases/tags/v0.2.0'):
+                if self.release is None or self.release['draft']:
+                    if allow_missing:
+                        return None
+                    raise AssertionError('A pending-tag draft is not visible at the published REST endpoint')
+                return json.dumps(self.release)
+        if args[:2] == ['release', 'create']:
+            assert self.release is None and '--draft' in args
+            assert args[args.index('--target') + 1] == self.sha
+            self.release = self.record(True)
+            return self.release['html_url']
+        if args[:2] == ['release', 'upload']:
+            assert self.release is not None and self.release['draft']
+            assert '--clobber' not in args
+            file = Path(args[3])
+            assert file.name not in {asset['name'] for asset in self.release['assets']}
+            self.release['assets'].append(self.asset(file))
+            return ''
+        if args[:2] == ['release', 'edit']:
+            assert self.release is not None and self.release['draft']
+            assert '--draft=false' in args
+            self.release['draft'] = False
+            self.tag_sha = self.sha
+            return ''
+        raise AssertionError('Unexpected GitHub call: ' + repr(args))
 
 
 class DesktopReleaseTests(unittest.TestCase):
@@ -113,6 +182,57 @@ class DesktopReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'restricted'):
                 publish.publish(Path('unused'), 'wuchqwq/microscopy-workbench', 'a' * 40)
             gh.assert_not_called()
+
+    def test_new_draft_is_read_by_id_and_all_assets_verified_before_publication(self):
+        sha = 'a' * 40
+        remote = ReleaseApi(sha)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'assets'
+            root.mkdir()
+            self.assets(root, sha)
+            env = {'GITHUB_REF': 'refs/heads/main', 'GITHUB_REPOSITORY': 'wuchqwq/microscopy-workbench', 'GITHUB_SHA': sha}
+            with patch.dict(os.environ, env, clear=True), patch.object(publish, 'gh', side_effect=remote), redirect_stdout(io.StringIO()):
+                publish.publish(root, env['GITHUB_REPOSITORY'], sha)
+            self.assertFalse(remote.release['draft'])
+            self.assertEqual(len(remote.release['assets']), 8)
+            self.assertEqual(sum(call[:2] == ['release', 'create'] for call in remote.calls), 1)
+            published_lookup = next(i for i, call in enumerate(remote.calls) if call[:2] == ['api', 'repos/wuchqwq/microscopy-workbench/releases/tags/v0.2.0'])
+            publish_call = next(i for i, call in enumerate(remote.calls) if call[:2] == ['release', 'edit'])
+            self.assertGreater(published_lookup, publish_call)
+            self.assertEqual(remote.calls[publish_call - 1], ['api', 'repos/wuchqwq/microscopy-workbench/releases/314'])
+
+    def test_same_commit_pending_tag_draft_resumes_without_reuploading_an_existing_asset(self):
+        sha = 'a' * 40
+        remote = ReleaseApi(sha, draft=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'assets'
+            root.mkdir()
+            self.assets(root, sha)
+            retained = 'microscopy-workbench-0.2.0-macos-arm64.dmg'
+            remote.release['assets'] = [remote.asset(root / retained)]
+            env = {'GITHUB_REF': 'refs/heads/main', 'GITHUB_REPOSITORY': 'wuchqwq/microscopy-workbench', 'GITHUB_SHA': sha}
+            with patch.dict(os.environ, env, clear=True), patch.object(publish, 'gh', side_effect=remote), redirect_stdout(io.StringIO()):
+                publish.publish(root, env['GITHUB_REPOSITORY'], sha)
+            self.assertFalse(any(call[:2] == ['release', 'create'] for call in remote.calls))
+            uploads = [Path(call[3]).name for call in remote.calls if call[:2] == ['release', 'upload']]
+            self.assertEqual(len(uploads), 7)
+            self.assertNotIn(retained, uploads)
+            self.assertFalse(remote.release['draft'])
+
+    def test_existing_public_release_or_foreign_commit_draft_is_never_mutated(self):
+        sha = 'a' * 40
+        for draft in (False, True):
+            with self.subTest(draft=draft), tempfile.TemporaryDirectory() as tmp:
+                remote = ReleaseApi(sha, draft=draft)
+                if draft:
+                    remote.release['target_commitish'] = 'b' * 40
+                root = Path(tmp)
+                self.assets(root, sha)
+                env = {'GITHUB_REF': 'refs/heads/main', 'GITHUB_REPOSITORY': 'wuchqwq/microscopy-workbench', 'GITHUB_SHA': sha}
+                with patch.dict(os.environ, env, clear=True), patch.object(publish, 'gh', side_effect=remote):
+                    with self.assertRaisesRegex(ValueError, 'exact verified commit' if draft else 'already public'):
+                        publish.publish(root, env['GITHUB_REPOSITORY'], sha)
+                self.assertFalse(any(call[0] == 'release' for call in remote.calls))
 
     def test_newest_exact_commit_check_wins_and_failure_is_fatal(self):
         rows = {'check_runs': [
