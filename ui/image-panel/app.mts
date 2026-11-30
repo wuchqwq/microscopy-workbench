@@ -27,6 +27,7 @@ import {layoutAnnotations,renderAnnotationsSVG} from './annotation-presentation.
 import {buildFigureBundle,downloadBlob,makeFigureRecipe,readFigureRecipe,figureScaleBar} from './figure-export.mjs';
 import {createJointResearchDialog} from './joint-research-ui.mjs';
 import {CifCandidatesUI} from './cif-candidates.mjs';
+import {SaedWorkflowUI} from './saed-workflow.mjs';
 import {MeasurementWorkspace,requiresMeasurementJump,measurementReadContext} from './measurement-workspace.mjs';
 import {knownLengthReference,knownLengthParameters,knownLengthAttemptRequest,convertCalibrationScale} from './known-length-calibration.mjs';
 import type {KnownLengthReference} from './known-length-calibration.mjs';
@@ -111,6 +112,7 @@ const now=()=>performance.now(),message=(text:unknown,error=false)=>{$('message'
 const recoveryPending=(snapshot=state)=>snapshot?.workspace_analysis?.recovery_available===true;
 function allowContentEditing(){if(!recoveryPending())return true;message('先恢复或明确放弃未保存恢复副本，再编辑或执行分析；当前仍可缩放、平移和调整窗口。',true);return false;}
 const cifCandidatesUI=new CifCandidatesUI(document,()=>state,api,act,text=>message(text,true));
+const saedWorkflowUI=new SaedWorkflowUI(document,()=>state,api,act,()=>{try{return selection();}catch{return null;}},text=>message(text,true));
 const measurementWorkspace=new MeasurementWorkspace({getState:()=>state,readContext:()=>measurementReadContext(state),pendingAnnotations:pendingMeasurementAnnotations,api,onSelect:selectMeasurement,onJump:jumpMeasurement,onUpdate:updateMeasurement,onError:e=>message('结果读取未完成：'+(e as {message:string}).message,true)});
 const dataProbes=new DataProbes({getState:dataProbeState,api,readStatisticsHistory:()=>api('/api/statistics-history?object_id='+encodeURIComponent(state.object.object_id)),onOpenStatisticsHistory:()=>{const opener=document.activeElement;openResultDialog();return opener?.id&&['open-statistics-history','open-statistics-history-inline','open-statistics-history-measurements','research-question-statistics'].includes(opener.id)?opener:$('open-statistics-history');},showStatisticsInput:showVerifiedStatisticsInput,useStatistics:(reference,objectId)=>researchLeadsUI.open(reference,objectId),onError:e=>message('原数组读取未完成：'+(e as {message:string}).message,true)});
 const researchWorkspace:ResearchWorkspace=new ResearchWorkspace({document,handoffBlocked:()=>researchLeadsUI.unsettled,onQuestionSave:saveResearchQuestion,onQuestionCheck:checkResearchQuestion,onQuestionStatistics:questionSourceStatistics,onQuestionDraftChange:()=>{interactionEpoch++;diagnostics();},onAgent:guardedAgentContinuation,allowEdit:allowContentEditing,onSave:saveRoiObservation,onSelect:selectRoiObservation,onNavigate:async object_id=>{if(dirty()||busy||drag)throw new Error('先保存或撤销草稿，再查看保存证据；不会重算 FFT。');await act('show',{object_id});},onError:text=>message(text,true),onDraftChange:()=>{interactionEpoch++;diagnostics();publishDraft({urgent:true});}});
@@ -896,6 +898,15 @@ function terminalExecutionRecovery(reply:AppState,expected?:string):string|null 
  return receipt.request_id;
 }
 async function act(action:string,params:ActionParams={},validateInput?:()=>void,onDispatchError?:(error:unknown)=>void){
+ if(action==='saed-query'){
+  // Resolving an original request is read-only science and must remain
+  // available without discarding newer image/annotation/calibration drafts.
+  if(busy||windowSwitch||workspaceRestoring)throw new Error('当前操作尚未结束；原衍射请求仍保留，请稍后查询。');
+  busy=true;diagnostics();try{const next=await api('/api/action',{expected_object_id:state.object.object_id,draft_revision:historyDraft.revision,action,params}) as AppState;
+   if(next.object.object_id!==state.object.object_id)throw new Error('查询时来源视图发生变化；当前草稿保留，请重新读取原结果。');
+   state={...state,saed_study:next.saed_study,last_operation:next.last_operation,workspace_analysis:next.workspace_analysis,state_revision:Math.max(state.state_revision??0,next.state_revision??0)};workspaceControls.sync();return next;
+  }finally{busy=false;diagnostics();}
+ }
  if(invalidAdoptedSourceProof()&&!['recover','show','return-spatial','measurement-jump'].includes(action)){message('已采用来源证明失效；本地草稿保留，请记录新证明并明确替换，未提交新的科学操作。',true);return;}if(sourceProofRequest()&&action!=='recover'){message('本次证明请求尚未确认；先查询原请求，不重复提交。',true);return;}
  if(recoveryPending()&&!['recover','export'].includes(action)&&!allowContentEditing())return;
  if(windowSwitch){message('窗口切换接续中，当前画面不接收科学写入；先核对当前图像。',true);return;}
@@ -1290,10 +1301,12 @@ $('open-results').onclick=()=>{if(imageFocused)toggleImageFocus();$('measurement
 $('measurement-workspace').addEventListener('toggle',()=>{$('open-results').setAttribute('aria-expanded',String($('measurement-workspace').open));});
 function openMeasurementTool(mode:'length'|'angle'|'diffraction'){
  if(directAngle?.points.length&&mode!=='angle')throw Error('先计算或取消正在画的角度，再切换测量工具。');measurementToolMode=mode;if(mode!=='angle')directAngle=null;$('calibration').open=false;if(imageFocused)toggleImageFocus();document.body.setAttribute('data-measurement-tool',mode);document.body.classList.remove('research-open');document.body.classList.add('properties-open');$('research-panel').hidden=true;$('measurement-tool-controls').hidden=false;$('fft-parameters').open=false;
+ $('open-saed-workflow').hidden=mode!=='diffraction';
  $('measurement-tool-title').textContent=mode==='length'?'通用长度测量':mode==='angle'?'通用角度测量':'衍射标定与反射测量';
  $('measurement-tool-instructions').textContent=mode==='length'?'在任意支持的图上画两点线，点击测量；无有效标定时保留像素或坐标单位。':mode==='angle'?'在同一图像依次点击顶点 O、第一边端点 A、第二边端点 B，然后计算 ∠AOB。无需先建立距离记录；未标定时报告源坐标几何角。':'画线指定已知倒易长度；再选点设置衍射中心，逐个选斑点测量，最后计算反射夹角。FFT 沿用原图标定和固定 DC。';
  setMode(mode==='diffraction'?'point':'line');diagnostics();syncKnownLengthEntry();syncDrawerPresentation();$('measurement-tool-controls').scrollIntoView({block:'start'});
 }
+$('saed-open-calibration').onclick=guarded(()=>{$('saed-dialog').close();openMeasurementTool('diffraction');});
 $('length-tool-entry').onclick=guarded(()=>openMeasurementTool('length'));$('angle-tool-entry').onclick=guarded(()=>{openMeasurementTool('angle');$('angle-existing-tools').open=false;startDirectAngle();});$('diffraction-tool-entry').onclick=guarded(()=>openMeasurementTool('diffraction'));
 $('direct-angle-redraw').onclick=guarded(startDirectAngle);
 $('direct-angle-cancel').onclick=()=>{if(busy)return;directAngle=null;renderDirectAngleControls();schedulePaint();message('角度输入已取消，原测量与选区保留。');};

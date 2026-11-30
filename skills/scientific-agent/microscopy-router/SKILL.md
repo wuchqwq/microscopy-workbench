@@ -12,6 +12,14 @@ image into a HRTEM/STEM, GPA, reconstruction or phase-identification workflow.
 
 ## Establish what can answer the question
 
+- When advertised, call `science_capabilities` for the needed backend and
+  `science_workflows` for the requested task. These read the current provider's
+  registered tools and configured Python dependencies; they do not run science.
+  Use the returned missing conditions and existing-tool steps rather than a
+  historical feature list. Read [connected task routes](references/scientific-workflows.md)
+  for SAED, STEM, GPA, structure or 4D-STEM work. Dependency readiness is not
+  specimen qualification; an external CLI and an unimplemented solver remain
+  distinct routes.
 - Identify the requested quantity or decision: a period/direction, a difference
   between regions, a supplied site's contrast, a structure hypothesis, or a
   correction to an existing result. Reuse the selected saved half-product.
@@ -44,6 +52,7 @@ rather than adopting a convenient example calibration.
 | --- | --- | --- |
 | View an image, compare local contrast or inspect a supplied site | Use [observe and revise](../microscopy-observe-revise/SKILL.md): inspect the exact input, choose a small explicit ROI/reference and obtain original-array statistics or a profile as needed. | A display stretch is not an intensity change; unknown detector units are not atom counts, occupancy or a defect. A supplied point is not an autonomous detection. |
 | Compare local periods or directions | Use the same observation loop; save a bounded ROI FFT only if needed, with window/mean/DC and coordinates explicit, then measure the relevant peaks. | No physical sampling means no physical spacing. One peak or PNG similarity cannot identify a phase or establish strain/resolution. |
+| Calibrate or index a scalar SAED pattern | Use [SAED in the current image workspace](references/scientific-workflows.md#saed). Preserve the independent reciprocal scale; use `image_saed` for saved spot/angle tables and explicitly requested finite indexing. | Unknown centre/scale or ambiguous geometry retains review evidence. Automatic centre remains a candidate; multiple compatible models remain multiple. |
 | Compare a few explicit structures or reflection/orientation hypotheses | Use [crystallography compare](../crystallography-compare/SKILL.md). Keep competing explanations and ask for only the missing premises of this check. | Separate independent-scale testing from model-conditioned scale exploration; fitting a candidate's scale cannot validate that candidate or an absolute scale. |
 | Revise scale, a point/centre, ROI, source or conditions | Use the observation loop's dependency review, retaining old evidence and explicitly remeasuring only affected geometry. | A scale correction does not require another FFT. A changed source/frame/ROI cannot inherit old anchors silently. |
 | Compare already saved fixed-g GPA bands | Read [cross-method continuation](../microscopy-automation/references/method-loop.md) only for this requested saved-result route; report amplitude, wrapped phase, support and unknowns separately. | This is not raw HRTEM ingress, automatic strain validation or a reason to force every image through GPA. |

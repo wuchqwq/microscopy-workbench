@@ -12,6 +12,12 @@ ordinary inspection does not require GPA, a structure model or an analysis sessi
 
 ## Establish the input and the next useful check
 
+When available, use `science_capabilities` and `science_workflows` to inspect
+the actual configured backend and the requested task's missing prerequisites.
+For scalar diffraction, use the [SAED route](../microscopy-router/references/scientific-workflows.md#saed);
+`image_peaks` remains a saved-complex-FFT operation. Keep `image_saed` result
+references with the exact scale, centre and selected points when revising.
+
 Inspect the actual tool catalog and input access. Distinguish an accessible
 original scalar array from a rendered attachment or screenshot. Visually inspect
 an image only through an available, permitted image-reading tool; a returned path

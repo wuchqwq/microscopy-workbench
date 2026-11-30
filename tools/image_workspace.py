@@ -36,6 +36,7 @@ if __package__:
     from . import image_dm as dmfile
     from . import image_diffraction_roi as diffraction_roi
     from . import image_peaks as peaks
+    from . import image_saed as saed
     from . import image_automation as automation
     from . import image_sequence as sequence
     from . import image_joint as joint
@@ -64,6 +65,7 @@ else:
     import image_dm as dmfile
     import image_diffraction_roi as diffraction_roi
     import image_peaks as peaks
+    import image_saed as saed
     import image_automation as automation
     import image_sequence as sequence
     import image_joint as joint
@@ -89,6 +91,7 @@ MAX_JSON_BYTES = 2 * 1024 * 1024
 REQUEST_ID = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 OBJECT_ID = re.compile(r"[a-f0-9]{32}\Z")
 FIELDS = {
+    **saed.FIELDS,
     **column_fit.FIELDS,
     **column_candidates.FIELDS,
     **automation.FIELDS,
@@ -656,6 +659,8 @@ class Workspace:
                 discovery.validate_references(self, metadata, sys.modules[__name__])
             if metadata.get("kind") in column_fit.FIELDS:
                 column_fit.validate_references(self, metadata, sys.modules[__name__])
+            if metadata.get("kind") in saed.FIELDS:
+                saed.validate_references(self, metadata, sys.modules[__name__])
             if metadata.get("kind") in topology.FIELDS:
                 topology.validate_references(self, metadata, sys.modules[__name__])
             # Cache completed qualifications only, bounded in count and bytes.
@@ -991,7 +996,7 @@ class Workspace:
             for target in metadata.get("object_ids", []):
                 need(type(target) is str and OBJECT_ID.fullmatch(target), "Invalid comparison source", "CORRUPT_OBJECT")
                 pending_ids.append(target)
-            if metadata.get("kind") in ("gpa", "topology"):
+            if metadata.get("kind") in ("gpa", "topology", "saed"):
                 pending_ids.extend(row["object_id"] for row in metadata.get("history", []))
             if metadata.get("kind") in discovery.FIELDS:
                 pending_ids.append(metadata["overview_object_id"])
@@ -1031,6 +1036,7 @@ class Workspace:
         metadata["software_provenance"]["helper_modules_sha256"]["image_gpa_assessment_validation.py"] = sha_file(Path(__file__).with_name("image_gpa_assessment_validation.py"))
         metadata["software_provenance"]["helper_modules_sha256"]["image_peak_summary_validation.py"] = sha_file(Path(__file__).with_name("image_peak_summary_validation.py"))
         metadata["software_provenance"]["helper_modules_sha256"]["image_candidate_assessment.py"] = sha_file(Path(__file__).with_name("image_candidate_assessment.py"))
+        metadata["software_provenance"]["helper_modules_sha256"]["image_saed.py"] = sha_file(Path(__file__).with_name("image_saed.py"))
         intent_path = self.root / "preview-admission-v1" / "intents" / (metadata["request_id"] + ".json")
         if intent_path.exists():
             admitted = preview_admission._intent(self.root / "preview-admission-v1", metadata["request_id"], sys.modules[__name__])
@@ -1068,6 +1074,8 @@ class Workspace:
                 metadata["calibration_review"] = inherited["calibration_review"]
         if action in ("source_proof", "source_proof_revoke"):
             metadata = source_proof.action(self, action, request, metadata, directory, sys.modules[__name__])
+        elif action in saed.FIELDS:
+            metadata = saed.action(self, request, metadata, directory, sys.modules[__name__])
         elif action in automation.FIELDS:
             metadata = automation.action(self, action, request, metadata, directory, sys.modules[__name__])
         elif action in sequence.FIELDS:
@@ -1670,9 +1678,10 @@ class Workspace:
                 need(scientific.get("display_calibration_id") == (record["calibration_id"] if record else None),
                      "The selected calibration differs from this PNG's render dependency; call image_preview before export",
                      "STALE_CALIBRATION_DISPLAY")
-            numeric_result = scientific["kind"] in ("statistics", "profile", "column_fit")
+            numeric_result = scientific["kind"] in ("statistics", "profile", "column_fit", "saed")
             names = [name for name in scientific["files_sha256"] if
                      name.endswith(".npy") or
+                     scientific["kind"] == "saed" and name in ("report.json", "geometry.json", "spots.csv", "angles.csv", "overlay.svg") or
                      numeric_result and (name in ("statistics.json", "statistics-comparison.json", "profile.csv") or
                          scientific["kind"] == "column_fit" and name.startswith("column-fit") and name.endswith(".json")) or
                      feature_result and name in ("feature-field.json", "feature-field.csv", "spatial-field.json", "spatial-field.csv",
