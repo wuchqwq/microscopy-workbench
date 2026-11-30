@@ -416,7 +416,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run_boundary == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Leave room for setup/build plus the real transport test's 240-second limit.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:

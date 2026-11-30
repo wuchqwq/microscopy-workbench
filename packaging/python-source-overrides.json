@@ -1,0 +1,10 @@
+{
+  "pywin32==312": {
+    "filename": "pywin32-312-upstream.tar.gz",
+    "url": "https://codeload.github.com/mhammond/pywin32/tar.gz/2a277cb5552756c2b4d42b524dc36d25e0bb6354",
+    "sha256": "c5900d127ffd1b4594080925e343725f8b896423d57e96f66863f443e9098da6",
+    "upstream_tag": "b312",
+    "upstream_commit": "2a277cb5552756c2b4d42b524dc36d25e0bb6354",
+    "reason": "PyPI publishes wheels only; this is the unmodified source at the official matching release tag."
+  }
+}

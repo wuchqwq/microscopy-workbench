@@ -1,0 +1,16 @@
+# The published desktop includes the existing CPU scientific providers.
+# Direct dependencies are pinned for this release; the full resolved inventory,
+# wheel hashes and corresponding Python source archives accompany each build.
+-r requirements-images.txt
+-r requirements-gpa.txt
+-r requirements-structure-tools.txt
+-r requirements-dm4.txt
+scikit-image==0.26.0
+ase==3.30.0
+matplotlib==3.11.2
+h5py==3.16.0
+ncempy==1.17
+numba==0.68.1
+orix==0.15.0
+diffpy.structure==3.5.1
+pywin32==312; sys_platform == "win32"

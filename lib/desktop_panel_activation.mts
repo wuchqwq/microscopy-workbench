@@ -12,8 +12,12 @@ import {assertOwnedPanelStopped,readOwnedPanelCheckpoint,readOwnedPanelConnectio
 import {withWorkspaceMetadataGate} from './workspace_metadata_gate.mjs';
 import {ordinaryWorkspaceMetadataDirectory,ordinaryWorkspaceMetadataTarget} from './workspace_metadata_paths.mjs';
 
-export function supportsDesktopPanel(platform:NodeJS.Platform=process.platform):boolean {
- return platform==='darwin';
+export function supportsDesktopPanel(platform:NodeJS.Platform=process.platform,bundleRoot:string=fileURLToPath(new URL('../../',import.meta.url))):boolean {
+ if(platform==='darwin')return true;
+ if(platform!=='win32')return false;
+ // The Windows release opens the same packaged executable. A development
+ // checkout is not advertised as an installed native Panel target.
+ try{return bundledDesktopExecutable(bundleRoot,platform)!==null;}catch{return false;}
 }
 
 export interface DesktopPanelIdentity {
@@ -163,7 +167,7 @@ export async function activateDesktopPanel(input:DesktopPanelActivationInput):Pr
  const existing=readDesktopPanelActivation(input);
  if(existing)return existing;
  try{
-  if(!supportsDesktopPanel())throw new Error('Desktop Panel activation is available on macOS');
+  if(!supportsDesktopPanel())throw new Error('Desktop Panel activation requires macOS or the packaged Windows application');
   const owned=desktopPanelAddress(input);
   if(owned.url!==panelAddress(input.url).url)throw new Error('Desktop address changed before activation');
   assertDesktopPanelIntent(input);

@@ -23,7 +23,7 @@ interface DesktopWindow extends EventEmitter {
 }
 interface MenuItem {enabled?:boolean;label?:string;role?:string;accelerator?:string;type?:'separator';click?:()=>void;submenu?:MenuItem[];}
 interface DesktopElectron {
- app:EventEmitter&{whenReady():Promise<void>;quit():void;exit(code:number):void;setName(name:string):void;setPath(name:'userData'|'sessionData'|'crashDumps',path:string):void;setAppLogsPath(path:string):void;};
+ app:EventEmitter&{whenReady():Promise<void>;quit():void;exit(code:number):void;getVersion?():string;setName(name:string):void;setPath(name:'userData'|'sessionData'|'crashDumps',path:string):void;setAppLogsPath(path:string):void;};
  BrowserWindow:new(options:unknown)=>DesktopWindow;
  Menu:{buildFromTemplate(items:MenuItem[]):unknown;setApplicationMenu(menu:unknown):void;};
  dialog:{showOpenDialog(options:unknown):Promise<{canceled:boolean;filePaths:string[]}>;showMessageBox(window:DesktopWindow|undefined,options:unknown):Promise<{response:number}>;showErrorBox(title:string,message:string):void;};
@@ -31,7 +31,7 @@ interface DesktopElectron {
 }
 const electronModule='electron',electron=await import(electronModule) as unknown as DesktopElectron;
 const {app,BrowserWindow,Menu,dialog,ipcMain}=electron;
-app.setName('Microscopy Workbench Prototype');
+app.setName('Microscopy Workbench');
 // Optional task-local profile for isolated validation; no system/global setting
 // is changed and ordinary launches retain the application's own default profile.
 if(process.env.MWB_DESKTOP_PROFILE){const profile=process.env.MWB_DESKTOP_PROFILE;if(!path.isAbsolute(profile))throw new Error('MWB_DESKTOP_PROFILE must be absolute');mkdirSync(profile,{recursive:true});app.setPath('userData',profile);for(const name of ['sessionData','crashDumps'] as const){const directory=path.join(profile,name);mkdirSync(directory,{recursive:true});app.setPath(name,directory);}const logs=path.join(profile,'logs');mkdirSync(logs,{recursive:true});app.setAppLogsPath(logs);}
@@ -92,7 +92,10 @@ async function reviewImageScope(request:DesktopJointReviewRequest={}){
 function action(action:DesktopAction,closeFlow=false):Promise<DesktopActionReply>{
  if(nativeClosing&&!closeFlow)return Promise.resolve({ok:false,error:'正在核对退出操作；当前不接收新编辑或窗口操作。'});
  if(!window||window.isDestroyed()||!address||!isOwnedDesktopDocument(window.webContents.getURL(),address))return Promise.resolve({ok:false,error:'界面未就绪；窗口与工作编辑保持。'});
- return new Promise(resolve=>{const id=++nextAction,timer=setTimeout(()=>{pendingActions.delete(id);resolve({ok:false,error:'界面响应尚未确认；窗口保持打开，不自动重复操作。'});},15000);pendingActions.set(id,{resolve,timer});window!.webContents.send('mwb:action',{id,action});});
+ // Save verifies scientific references, and close preparation waits for an
+ // already submitted Save. Both can outlast an ordinary UI command's budget.
+ const waitMs=action==='save'||action==='prepare-close'?60000:15000;
+ return new Promise(resolve=>{const id=++nextAction,timer=setTimeout(()=>{pendingActions.delete(id);resolve({ok:false,error:'界面响应尚未确认；窗口保持打开，不自动重复操作。'});},waitMs);pendingActions.set(id,{resolve,timer});window!.webContents.send('mwb:action',{id,action});});
 }
 function menuAction(name:DesktopAction):()=>void{return ()=>{if(nativeClosing)return;void action(name).then(reply=>{if(!reply.ok)return report(reply.error??'操作未确认');}).catch(error=>report(String(error)));};}
 let hostDemoBusy=false;
@@ -106,7 +109,7 @@ const menus:MenuItem[]=[
  {label:'编辑',submenu:[{label:'撤销',accelerator:'CmdOrCtrl+Z',click:menuAction('undo')},{label:'重做',accelerator:'CmdOrCtrl+Shift+Z',click:menuAction('redo')},{type:'separator'},{label:'删除所选 ROI',click:menuAction('delete')},{role:'cut',label:'剪切文本'},{role:'copy',label:'复制文本'},{role:'paste',label:'粘贴文本'},{role:'selectAll',label:'全选文本'}]},
  {label:'分析',submenu:[{label:'预览本次图像与工具范围…',click:()=>{if(!nativeClosing&&!starting&&!replacing&&!jointReviewBusy)void reviewImageScope();}},{label:'记录已核对本次范围（不发送）',click:()=>nativeReviewDecision?.('record')},{label:'真实模型发送停用（此候选未验收）',enabled:false},{label:'取消本次范围预览',click:()=>nativeReviewDecision?.(false)},{type:'separator'},{label:'选择 / 调整',click:menuAction('select')},{label:'绘制 ROI',click:menuAction('roi')},{label:'平移图像',click:menuAction('pan')},{type:'separator'},{label:'FFT',click:menuAction('fft')},{label:'测量',click:menuAction('measure')},{label:'返回空间观察',click:menuAction('return-spatial')}]},
  {label:'窗口',submenu:[{label:'平铺图像窗口',click:menuAction('tile')},{label:'探索执行历史',click:menuAction('history')},{role:'minimize',label:'最小化'},{role:'zoom',label:'最大化 / 还原'}]},
- {label:'帮助',submenu:[{label:'使用说明',accelerator:'F1',click:menuAction('help')},{label:'宿主适配（合成测试；非 AI）',click:()=>{void showSyntheticHostDemo();}},{label:'关于内部研究试用版',click:()=>{void dialog.showMessageBox(window,{type:'info',title:'Microscopy Workbench',message:'Microscopy Workbench — 内部研究试用版',detail:'Mac arm64 本地包，自带 Node/Python。原生入口：有限灰度 TIFF；DM3/DM4 解码器未随包提供。模拟数据只验证软件行为；物相、缺陷与仪器精度未认证。本地预览与核对可用；真实模型发送在此候选停用、未验收。内部试用，未公证或公开发布。',buttons:['关闭']});}}]}
+ {label:'帮助',submenu:[{label:'使用说明',accelerator:'F1',click:menuAction('help')},{label:'宿主适配（合成测试；非 AI）',click:()=>{void showSyntheticHostDemo();}},{label:'关于 Microscopy Workbench',click:()=>{void dialog.showMessageBox(window,{type:'info',title:'Microscopy Workbench',message:'Microscopy Workbench '+(app.getVersion?.()??''),detail:`${process.platform} / ${process.arch}。发行包使用随包 Node/Python；源码启动使用显式指定的科研环境。图像、SAED、GPA 与 CIF 功能取决于当前科研环境及输入条件，依赖清单见发行说明。模拟数据只验证软件行为；物相、缺陷与仪器精度未认证。本地预览与核对可用；真实模型发送停用、未验收。签名与平台验收范围见本版本发行说明。`,buttons:['关闭']});}}]}
 ];
 async function selectFile(title:string,extensions?:readonly string[]):Promise<string|undefined>{const reply=await dialog.showOpenDialog({title,properties:['openFile'],...(extensions?{filters:[{name:title,extensions:[...extensions]}]}:{})});return reply.canceled?undefined:reply.filePaths[0];}
 async function selectOptions(initial:DesktopOptions,forceNew=false):Promise<(DesktopOptions&{workspace:string;python:string})|undefined>{

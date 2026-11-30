@@ -1,6 +1,6 @@
 # Microscopy Workbench
 
-**Install the five scientific Skills, including PtyRAD.** The [zero-dependency npx installer](docs/SKILLS_INSTALL.md) copies the Skills on Windows, macOS, or Linux with Node.js 22 or 24. Use the tarball from a checkout or an asset pinned to a reviewed GitHub commit.
+**Desktop downloads for macOS Apple silicon and Windows x64:** choose your platform from the [latest GitHub Release](https://github.com/wuchqwq/microscopy-workbench/releases/latest). The desktop distribution carries Electron, Node and the scientific Python environment. See [installation, first launch and upgrades](docs/DESKTOP_RELEASE.md) and the [0.2.0 release notes](docs/RELEASE_NOTES_0.2.0.md).
 
 **An AI-assisted crystallography workbench, with the researcher in the loop.**
 
@@ -29,13 +29,21 @@ The local Image Panel, structured CLI and MCP provider share saved scientific ob
 - **Human-guided automation.** MCP tools and Skills compose ROI/FFT/measurement steps, bounded structural fields and incremental follow-up. The supported image-first observation route starts from a researcher's ROI and reason. Automatic spatial-feature proposals remain **EXPERIMENTAL** and can miss visible changes.
 - **Conditional physical and topology evidence.** Classical single-domain GPA provides projected displacement, finite strain and rotation under explicit reference assumptions. Saved wrapped GPA phases support conditional projected winding evidence. The bounded twin and cross-method tools retain compatibility, ambiguity, missing information and stopping outcomes.
 - **A shared analysis workspace.** GUI, CLI and Agent use the same provider records. Explicit saves, execution history, guarded recovery and source-proof metadata retain input identity. A retrospective source proof does not upgrade an originally unqualified FFT into strict reuse eligibility.
-- **Local review and export.** Review sequences with explicit frame meaning, export scientific arrays/tables separately from display images, and compose figures. The Windows desktop development entry wraps the existing Panel; the headless CLI does not require Electron.
+- **Local review and export.** Review sequences with explicit frame meaning, export scientific arrays/tables separately from display images, and compose figures. The desktop app wraps the existing Panel; the headless CLI uses the same scientific provider.
 
 The [current status](docs/DEVELOPMENT_STATUS.md) separates implemented functionality from the tests actually performed. Individual method and acceptance reports retain their original dates and limitations.
 
 ## Quick start
 
-**Convenient installer:** [macOS / Linux / Windows setup and standalone Skills installation](docs/INSTALL.md). Preview with `./install.sh --dry-run` or `install.cmd --dry-run`; no automatic MCP or authentication changes.
+### Desktop app: macOS and Windows
+
+Download the **macOS Apple silicon DMG**, **Windows x64 installer**, or **Windows x64 portable ZIP** from [Releases](https://github.com/wuchqwq/microscopy-workbench/releases/latest). You do not need a separate Node, Python, Electron or source checkout for these distributions. Version 0.2.0 does not provide an Intel Mac package; the [desktop guide](docs/DESKTOP_RELEASE.md) explains the upstream dependency limit, checksum verification and first-launch prompts for the ad-hoc-signed Mac app and unsigned Windows distribution.
+
+Open the app, choose an analysis workspace **outside the application directory**, and select an original image. Explicitly save the workspace before closing; reopen that same directory to continue. Local image analysis does not require a model account. Core image tools, GPA, ASE/diffsims, RosettaSciIO and HDF5 dependencies are included; their scientific input requirements still apply.
+
+### Source checkout and Linux
+
+The [source installer](docs/INSTALL.md) prepares an independent environment on macOS, Linux or Windows. Preview with `./install.sh --dry-run` or `install.cmd --dry-run`; it does not change MCP client settings or authentication.
 
 Use **Node.js 22.x or 24.x** and an independent scientific Python environment. **Python 3.13 is recommended and is the CI reference**. Scientific tools still declare Python 3.10+, which is not continuously CI-qualified; the optional configuration registrar needs 3.11+. See [runtime support](docs/CI_SUPPORT.md).
 
@@ -67,9 +75,10 @@ Structure simulations need their separately documented [optional dependencies](d
 
 ### Choose an entry
 
+- **Installed desktop app:** follow the [desktop distribution guide](docs/DESKTOP_RELEASE.md). The app carries its own runtimes and uses an external analysis workspace.
 - **Local image review:** start with the Inspector above. No Agent is required.
-- **AI-assisted analysis:** connect the MCP provider and install the selected Skills or the [MCP + Skills plugin](docs/AUTOMATION_PLUGIN.md). The Agent uses the same saved science and guarded Panel operations. Model choice, credentials and client approval policy are not silently configured.
-- **Windows desktop development trial:** follow [desktop setup](docs/DESKTOP.md). Its Electron runtime has a separate lockfile and requires Node 22.12+ within 22.x, or 24.x. This is not a clean-machine installer.
+- **AI-assisted analysis:** connect the MCP provider and install the selected Skills or the [MCP + Skills plugin](docs/AUTOMATION_PLUGIN.md). The [zero-dependency npx installer](docs/SKILLS_INSTALL.md) copies the five Skills, including PtyRAD, with Node 22 or 24. The Agent uses the same saved science and guarded Panel operations; the desktop distribution does not include a real model connection or credentials.
+- **Desktop development:** the [source desktop entry](docs/DESKTOP.md) uses its separate Electron lockfile and requires Node 22.12+ within 22.x, or 24.x. Its historical acceptance notes are separate from release-package evidence.
 - **Headless analysis:** use the [structured CLI](docs/CLI.md) for explicit provider commands, saved-ROI comparisons, execution history and source-proof operations.
 - **PtyRAD reconstruction:** use the standalone Skill and its CPU CLI to inspect raw 4D-STEM diffraction, compare rotation candidates, and measure apparent tilt from phase slices. Prepare and run the reconstruction with a separately configured PtyRAD environment. [PtyRAD CLI guide (中文)](skills/scientific-agent/ptyrad-reconstruction/README.md)
 
@@ -87,6 +96,7 @@ For development, follow [AGENTS.md](AGENTS.md) and [scoped regression](docs/CI_S
 
 | Start here | English | 简体中文 |
 | --- | --- | --- |
+| Desktop downloads and upgrades | [Desktop release guide](docs/DESKTOP_RELEASE.md) | [桌面版安装与升级](docs/DESKTOP_RELEASE.md#中文快速开始) |
 | Researcher/Agent working loop | [Workflow](docs/WORKBENCH_WORKFLOW.md) | [工作流程](docs/WORKBENCH_WORKFLOW.zh-CN.md) |
 | Installation and MCP clients | [Client setup](docs/CLIENT_SETUP.md) | [客户端配置](docs/CLIENT_SETUP.zh-CN.md) |
 | Agent responsibilities and recovery | [Agent guide](README.agent.md) | [Agent 使用说明](README.agent.zh-CN.md) |
@@ -96,4 +106,4 @@ Detailed method guides: [image windows](docs/IMAGE_FIRST_WINDOWS.md), [manual RO
 
 ## License
 
-[MIT](LICENSE). Reproducible issues, scientific counterexamples and focused pull requests are welcome.
+Project code is [MIT](LICENSE). Bundled third-party components retain their own licenses; desktop releases include component notices and matching source archives. Reproducible issues, scientific counterexamples and focused pull requests are welcome.

@@ -1,6 +1,6 @@
 # Microscopy Workbench
 
-**安装包含 PtyRAD 的五个科研 Skills。** 在 Windows、macOS 或 Linux 上用 Node.js 22 或 24 运行[零依赖 npx 安装器](docs/SKILLS_INSTALL.zh-CN.md)。可以用克隆仓库里的压缩包，也可以指定已审阅的 GitHub 提交资产。
+**macOS Apple 芯片与 Windows x64 桌面版下载：**在 [GitHub 最新发布页](https://github.com/wuchqwq/microscopy-workbench/releases/latest)选择对应平台。桌面发行包自带 Electron、Node 和科学计算 Python 环境，参见[安装、首次打开与升级](docs/DESKTOP_RELEASE.md#中文快速开始)及 [0.2.0 发布说明](docs/RELEASE_NOTES_0.2.0.md)。
 
 **由 AI 协助分析、研究者在循环中引导的晶体学工作台。**
 
@@ -29,13 +29,21 @@ Microscopy Workbench 是一个开源工作台，用于从显微图像建立可�
 - **由人引导的自动化。**MCP 工具和 Skills 组织 ROI、FFT、测量、有边界结构场和增量分析。正式的图像优先观察路径从研究者给定的 ROI 和理由开始。自动实空间特征提案仍为 **EXPERIMENTAL（实验性）**，可能漏掉可见变化。
 - **条件性物理场与拓扑证据。**经典单域 GPA 在明确参考假设下给出投影位移、有限应变与转动；已保存的包裹 GPA 相位可用于条件性投影绕数证据。有边界的孪晶和跨方法工具保留相容、多解、缺少信息与停止结果。
 - **共用分析工作区。**GUI、CLI 和 Agent 读取同一套 provider 记录。明确保存、执行历史、受保护恢复和来源证明元数据保留输入身份。回溯建立来源证明不会把原本不合格的 FFT 升级为可严格复用。
-- **本地复核与导出。**在明确帧语义下比较序列，将科学数组、表格与显示图分开导出，并组合出图。Windows 桌面开发入口复用已有 Panel；无界面的 CLI 不需要 Electron。
+- **本地复核与导出。**在明确帧语义下比较序列，将科学数组、表格与显示图分开导出，并组合出图。桌面应用复用已有 Panel，无界面的 CLI 使用同一科学 provider。
 
 [当前状态](docs/DEVELOPMENT_STATUS.zh-CN.md)区分已经实现的功能与实际做过的验证。各方法及验收报告保留原日期与限制。
 
 ## 快速开始
 
-**便捷安装入口：**[macOS / Linux / Windows 安装与独立技能安装](docs/INSTALL.zh-CN.md)。先运行 `./install.sh --dry-run` 或 `install.cmd --dry-run` 预览；不会自动修改 MCP 或认证配置。
+### macOS 与 Windows 桌面版
+
+从[发布页](https://github.com/wuchqwq/microscopy-workbench/releases/latest)下载 **macOS Apple 芯片 DMG**、**Windows x64 安装程序**或 **Windows x64 便携 ZIP**。这些发行包不要求另装 Node、Python、Electron 或下载源码。0.2.0 不提供 Intel Mac 包；[桌面版指南](docs/DESKTOP_RELEASE.md#中文快速开始)说明了上游依赖限制、校验和、Mac ad-hoc 签名及 Windows 未签名版本的首次打开提示。
+
+打开应用后，选择**应用目录之外**的分析工作区，再选择原始图像。关闭前明确保存，之后选择同一工作区继续。本地图像分析不需要模型账号。发行环境包含基础图像、GPA、ASE/diffsims、RosettaSciIO 与 HDF5 依赖；每种科学方法仍要求输入满足各自的条件。
+
+### 源码安装与 Linux
+
+[源码安装器](docs/INSTALL.md)在 macOS、Linux 或 Windows 上准备独立环境。先运行 `./install.sh --dry-run` 或 `install.cmd --dry-run` 预览；不会修改 MCP 客户端设置或认证配置。
 
 使用 **Node.js 22.x 或 24.x**，以及独立的科学计算 Python 环境。**推荐 Python 3.13，也是 CI 参考版本**。科学工具仍声明支持 Python 3.10+，但该下限尚无持续 CI 验证；可选配置注册器需要 3.11+。参见[运行时支持](docs/CI_SUPPORT.md)。
 
@@ -67,9 +75,10 @@ npm run inspect -- --source /absolute/path/to/image.tiff \
 
 ### 选择入口
 
+- **已安装的桌面应用：**按[桌面发行版指南](docs/DESKTOP_RELEASE.md#中文快速开始)操作。应用自带运行环境，分析工作区单独保存。
 - **本地图像复核：**使用上述 Inspector，不要求 Agent。
-- **AI 协助分析：**连接 MCP provider，安装选定的 Skills 或 [MCP + Skills 插件](docs/AUTOMATION_PLUGIN.md)。Agent 使用同一套保存的科学记录和受保护的 Panel 操作；项目不会暗中选择模型、配置密钥或修改客户端审批策略。
-- **Windows 桌面开发试用：**参见[桌面配置](docs/DESKTOP.md)。Electron 运行时使用独立 lockfile，要求 Node 22.x 中的 22.12+ 或 24.x。这不是干净机器安装包。
+- **AI 协助分析：**连接 MCP provider，安装选定的 Skills 或 [MCP + Skills 插件](docs/AUTOMATION_PLUGIN.md)。[零依赖 npx 安装器](docs/SKILLS_INSTALL.zh-CN.md)可用 Node 22 或 24 复制包含 PtyRAD 的五个 Skills。Agent 使用同一套科学记录；桌面发行包不包含真实模型连接或认证信息。
+- **桌面开发：**[源码桌面入口](docs/DESKTOP.md)使用单独的 Electron lockfile，要求 Node 22.x 中的 22.12+ 或 24.x。其历史验收记录与发行包验证范围分开保留。
 - **无界面分析：**使用[结构化 CLI](docs/CLI.md)，执行明确的 provider 命令，比较保存的 ROI，读取执行历史和操作来源证明。
 - **PtyRAD 重构：**使用独立 Skill 及其 CPU CLI 检查原始 4D-STEM 衍射、比较旋转候选、从相位切片测量表观倾角。配置和运行重构需要另行准备 PtyRAD 环境。 [PtyRAD 中文 CLI 手册](skills/scientific-agent/ptyrad-reconstruction/README.md)
 
@@ -87,6 +96,7 @@ npm run inspect -- --source /absolute/path/to/image.tiff \
 
 | 从这里开始 | 简体中文 | English |
 | --- | --- | --- |
+| 桌面下载与升级 | [桌面版安装与升级](docs/DESKTOP_RELEASE.md#中文快速开始) | [Desktop release guide](docs/DESKTOP_RELEASE.md) |
 | 研究者与 Agent 的工作循环 | [工作流程](docs/WORKBENCH_WORKFLOW.zh-CN.md) | [Workflow](docs/WORKBENCH_WORKFLOW.md) |
 | 安装与 MCP 客户端 | [客户端配置](docs/CLIENT_SETUP.zh-CN.md) | [Client setup](docs/CLIENT_SETUP.md) |
 | Agent 职责与恢复 | [Agent 使用说明](README.agent.zh-CN.md) | [Agent guide](README.agent.md) |
@@ -96,4 +106,4 @@ npm run inspect -- --source /absolute/path/to/image.tiff \
 
 ## 开源协议
 
-[MIT](LICENSE)。欢迎提交可复现的问题、科学反例和范围清晰的 Pull Request。
+项目代码采用 [MIT](LICENSE) 协议。桌面发行包中的第三方组件保留各自协议，发布页提供组件声明及对应源码材料。欢迎提交可复现的问题、科学反例和范围清晰的 Pull Request。

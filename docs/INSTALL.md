@@ -1,4 +1,20 @@
-# Convenient source installation
+# Desktop downloads and source installation
+
+For the self-contained **macOS Apple silicon and Windows x64 desktop app**, use the [latest
+GitHub Release](https://github.com/wuchqwq/microscopy-workbench/releases/latest)
+and follow the [desktop installation and upgrade guide](DESKTOP_RELEASE.md).
+The DMG, Windows installer and portable ZIP carry their own Electron, Node and
+scientific Python. No source checkout or separate runtime installation is needed
+for those packages. Keep analysis workspaces outside the application directory.
+Version 0.2.0 has no Intel Mac package because its pinned Numba dependency has
+no official Intel Mac binary distribution. A custom source-built environment
+requires separate dependency and scientific validation; these instructions do
+not qualify the complete desktop profile on Intel Macs. See the
+[upstream support policy](https://numba.readthedocs.io/en/0.64.0/reference/deprecation.html#deprecation-of-macos-x86-64-intel-platform-support).
+
+The instructions below are for a **source checkout**, including Linux and
+development use. They prepare a local environment instead of downloading the
+desktop distribution.
 
 **Only need Skills?** The [standalone npx route](SKILLS_INSTALL.md) downloads about 410 KiB and needs only Node, without Python or a source checkout. The Python installer below remains useful when you already have the checkout or want the full workbench.
 
@@ -18,10 +34,11 @@ change authentication, register MCP servers, or edit client settings.
   Some Linux distributions package `python3-venv` separately.
 - Use an independent Python, never the Python managed by GMS/DigitalMicrograph.
 
-This candidate installer is on the draft-PR branch, not yet on default `main`:
+Clone the current source. To reproduce a published release, select its tag or
+exact source commit after cloning:
 
 ```sh
-git clone --branch publish/mac-r5-skills-r2-install https://github.com/wuchqwq/microscopy-workbench.git
+git clone https://github.com/wuchqwq/microscopy-workbench.git
 cd microscopy-workbench
 ```
 Inspect the plan first; dry-run validates prerequisites and destinations without
@@ -63,8 +80,10 @@ convenience, not a reproducible scientific-environment certification.
 Choose only what you need: `--desktop` installs Electron through the existing
 separate desktop lockfile; `--extra gpa`, `--extra structures`, and `--extra dm4`
 install the corresponding requirements in the chosen venv. DM reading uses an
-optional GPL-3.0-or-later RosettaSciIO dependency; it is not bundled here. The
-installer does not claim native desktop qualification on every OS. See
+optional GPL-3.0-or-later RosettaSciIO dependency; this source installer downloads
+it only when requested. The desktop release has a separate bundled dependency
+inventory and corresponding source archives. This source installer does not
+claim native desktop qualification on every OS. See
 [desktop scope](DESKTOP.md) and [runtime support](CI_SUPPORT.md).
 
 ## Optional Skills, without touching MCP configuration
