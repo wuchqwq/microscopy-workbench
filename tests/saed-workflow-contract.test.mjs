@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,symlinkSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,symlinkSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {PanelSaedWorkflow,readSaedStudy,saedReferenceHashes} from '../lib/panel_saed_workflow.mjs';
@@ -13,7 +13,9 @@ const sha=value=>createHash('sha256').update(value).digest('hex');
 const request={source_text:'Independent standard; explicit review of centre and peaks.',center:{mode:'stored'},spots:'auto',indexing:{enabled:false}};
 
 async function fixture(run){
- const root=mkdtempSync(path.join(tmpdir(),'panel-saed-')),calls=[],changes=[];
+ // The real Python provider resolves its workspace before recording requests.
+ // Windows temp paths can use an 8.3 alias; fixtures must record that same root.
+ const root=realpathSync.native(mkdtempSync(path.join(tmpdir(),'panel-saed-'))),calls=[],changes=[];
  for(const id of [image,newImage]){const directory=path.join(root,'objects',id);mkdirSync(directory,{recursive:true});writeFileSync(path.join(directory,'object.json'),JSON.stringify({object_id:id}));}
  mkdirSync(path.join(root,'requests'));
  let count=0,queryReady=true,hook=null;
