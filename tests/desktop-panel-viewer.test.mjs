@@ -1,3 +1,4 @@
+import {WINDOWS_APP_ID,desktopWindowIcon} from '../lib/desktop_branding.mjs';
 // Actual emitted viewer with a narrow Electron port; not native GUI acceptance.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ function fixture(platform='darwin',{hidden=false,veto=false}={}) {
  const address={url:'http://127.0.0.1:12345/#'+token,origin:'http://127.0.0.1:12345',token};
  const app=new EventEmitter(),receipts=new Map(),menus=[],calls={loads:0,focus:0,quit:0,acks:0},dialogs=[];
  let window,stopped=false,choice=0,current=address.url;const output=[],errors=[];
- Object.assign(app,{setName(){},setPath(){},setAppLogsPath(){},requestSingleInstanceLock:()=>true,whenReady:async()=>{},dock:{hide(){calls.hide=(calls.hide??0)+1;}},exit:code=>{throw Error('Unexpected exit '+code);},quit:()=>{calls.quit++;}});
+ Object.assign(app,{setAppUserModelId(id){calls.appId=id;assert.equal(window,undefined);},setName(){},setPath(){},setAppLogsPath(){},requestSingleInstanceLock:()=>true,whenReady:async()=>{},dock:{hide(){calls.hide=(calls.hide??0)+1;}},exit:code=>{throw Error('Unexpected exit '+code);},quit:()=>{calls.quit++;}});
  class Window extends EventEmitter {
   constructor(options){super();window=this;this.options=options;this.destroyed=false;this.visible=false;this.focused=false;this.minimized=false;this.gone=false;
    this.webContents=new EventEmitter();Object.assign(this.webContents,{getURL:()=>this.url,isDestroyed:()=>this.gone,isCrashed:()=>this.gone,setWindowOpenHandler(){},session:{setPermissionCheckHandler(){},setPermissionRequestHandler(){}}});}
@@ -26,7 +27,7 @@ function fixture(platform='darwin',{hidden=false,veto=false}={}) {
  }
  const electron={app,BrowserWindow:Window,Menu:{buildFromTemplate:items=>items,setApplicationMenu:menu=>menus.push(menu)},dialog:{showMessageBoxSync:(_window,options)=>{dialogs.push(options);return choice;},showMessageBox:async(_window,options)=>{dialogs.push(options);return {response:0};}}};
  const contents=readFileSync(new URL('../tools/desktop_panel_viewer.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('const { app, BrowserWindow, Menu, dialog } = await import(electronModule);','const { app, BrowserWindow, Menu, dialog } = __electron;');
- const context=vm.createContext({__electron:electron,delay:async()=>{},desktopPanelIdentity,showDesktopPanelWindow,desktopSecurityPreferences,isOwnedDesktopDocument,isRow,readWorkspaceStatus,
+ const context=vm.createContext({WINDOWS_APP_ID,desktopWindowIcon,__electron:electron,delay:async()=>{},desktopPanelIdentity,showDesktopPanelWindow,desktopSecurityPreferences,isOwnedDesktopDocument,isRow,readWorkspaceStatus,
   desktopPanelProfile:()=>'/isolated-profile',assertDesktopPanelIntent(){},readDesktopPanelActivation:request=>receipts.get(request.requestId)??null,
   acknowledgeDesktopPanelActivation:(request,result)=>{receipts.set(request.requestId,result);calls.acks++;},attachedDesktopPanelStopped:()=>stopped,
   desktopPanelAddress:()=>({...address,url:current}),Buffer,AbortSignal,process:{platform,pid:42,stderr:{write(value){errors.push(value);}},stdout:{write(value,done){output.push(JSON.parse(value));done();}},argv:['electron','viewer',...(hidden?['--verify-hidden-start']:[]),input.workspace,panelId,helperSessionId,'1',input.requestId]},
@@ -78,7 +79,7 @@ test('attached close retains unknown/live helper protection and explicit stopped
 test('Windows retains its menu behavior; closing either platform quits only viewer',async()=>{
  for(const platform of ['win32','darwin']){
   const h=fixture(platform);await h.settle();
-  if(platform==='win32'){assert.equal(h.menus[0],null);assert.equal(h.app.listenerCount('activate'),0);}
+  if(platform==='win32'){assert.equal(h.menus[0],null);assert.equal(h.app.listenerCount('activate'),0);assert.equal(h.calls.appId,WINDOWS_APP_ID);assert.equal(h.window.options.icon,desktopWindowIcon('win32').icon);}else{assert.equal(h.calls.appId,undefined);assert.equal(h.window.options.icon,undefined);}
   h.app.emit('window-all-closed');await h.settle();assert.equal(h.calls.quit,1);
   assert.equal(h.calls.loads,1);assert.equal(h.calls.acks,1);
  }

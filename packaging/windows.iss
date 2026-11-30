@@ -26,6 +26,7 @@ OutputBaseFilename=microscopy-workbench-{#AppVersion}-windows-x64-setup
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile={#SourceRoot}\resources\app\runtime\assets\windows\MicroscopyWorkbench.ico
 UninstallDisplayIcon={app}\Microscopy Workbench.exe
 CloseApplications=yes
 RestartApplications=no
@@ -36,7 +37,7 @@ LicenseFile={#SourceRoot}\resources\app\runtime\LICENSE
 Source: "{#SourceRoot}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Microscopy Workbench"; Filename: "{app}\Microscopy Workbench.exe"
+Name: "{autoprograms}\Microscopy Workbench"; Filename: "{app}\Microscopy Workbench.exe"; IconFilename: "{app}\Microscopy Workbench.exe"; IconIndex: 0; AppUserModelID: "org.microscopy-workbench.MicroscopyWorkbench"
 
 ; Scientific workspaces are chosen outside the installation directory. There
 ; are deliberately no UninstallDelete entries or changes to PATH/client config.

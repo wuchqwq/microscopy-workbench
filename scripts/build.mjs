@@ -41,6 +41,10 @@ try{
   }
  };
  for(const directory of ['lib','tools','ui','crystallography','examples','capture_schemas','skills','.codex-plugin','.agents','docs','tests'])copy(directory);
+ // Native windows resolve this fixed asset relative to their emitted module.
+ // Keep the artwork generator out of the application runtime.
+ mkdirSync(path.join(staging,'assets','windows'),{recursive:true});
+ cpSync(path.join(root,'assets','windows','MicroscopyWorkbench.ico'),path.join(staging,'assets','windows','MicroscopyWorkbench.ico'));
  for(const entry of readdirSync(root,{withFileTypes:true})){
   if(entry.isFile()&&!shims.has(entry.name)&&(/\.(?:mjs|md|json)$/.test(entry.name)||entry.name.startsWith('requirements')||entry.name==='LICENSE')){
    if(entry.name.startsWith('tsconfig')||entry.name==='package-lock.json')continue;

@@ -6,6 +6,7 @@ import json
 import os
 from contextlib import redirect_stdout
 from pathlib import Path
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -14,6 +15,9 @@ from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+RELEASE = json.loads((ROOT / 'packaging/release.json').read_text(encoding='utf-8'))
+VERSION = RELEASE['version']
+TAG = RELEASE['tag']
 
 
 def module(name):
@@ -26,6 +30,7 @@ def module(name):
 prepare = module('prepare_desktop_runtimes')
 publish = module('publish_desktop_release')
 sys.modules['prepare_desktop_runtimes'] = prepare
+sys.modules['desktop_windows_branding'] = module('desktop_windows_branding')
 build = module('build_desktop_release')
 
 
@@ -39,9 +44,9 @@ class ReleaseApi:
         self.tag_sha = sha if draft is False else None
 
     def record(self, draft):
-        return {'id': 314, 'tag_name': 'v0.2.0', 'target_commitish': self.sha,
+        return {'id': 314, 'tag_name': TAG, 'target_commitish': self.sha,
                 'draft': draft, 'prerelease': False, 'assets': [],
-                'html_url': 'https://github.com/wuchqwq/microscopy-workbench/releases/tag/v0.2.0'}
+                'html_url': f'https://github.com/wuchqwq/microscopy-workbench/releases/tag/{TAG}'}
 
     @staticmethod
     def asset(file):
@@ -52,7 +57,7 @@ class ReleaseApi:
         self.calls.append(args)
         if args[:2] == ['api', 'graphql']:
             assert any('release(tagName:$tag){databaseId}' in arg for arg in args)
-            assert 'tag=v0.2.0' in args
+            assert f'tag={TAG}' in args
             result = {'databaseId': self.release['id']} if self.release else None
             return json.dumps({'data': {'repository': {'release': result}}})
         if args[0] == 'api':
@@ -62,7 +67,7 @@ class ReleaseApi:
                 return json.dumps({'check_runs': [
                     {'id': 1, 'name': 'CI scope gate', 'status': 'completed', 'conclusion': 'success'},
                     {'id': 2, 'name': 'F3b scope gate', 'status': 'completed', 'conclusion': 'success'}]})
-            if route.endswith('/git/ref/tags/v0.2.0'):
+            if route.endswith(f'/git/ref/tags/{TAG}'):
                 if self.tag_sha is not None:
                     return json.dumps({'object': {'type': 'commit', 'sha': self.tag_sha}})
                 assert allow_missing
@@ -70,7 +75,7 @@ class ReleaseApi:
             if route.endswith('/releases/314'):
                 assert self.release is not None
                 return json.dumps(self.release)
-            if route.endswith('/releases/tags/v0.2.0'):
+            if route.endswith(f'/releases/tags/{TAG}'):
                 if self.release is None or self.release['draft']:
                     if allow_missing:
                         return None
@@ -98,9 +103,22 @@ class ReleaseApi:
 
 
 class DesktopReleaseTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == 'win32', 'Actual Windows PowerShell Authenticode boundary')
+    def test_windows_powershell_reads_one_and_multiple_unsigned_files_individually(self):
+        # These scripts are only inspected, never executed. This exercises the
+        # real Windows PowerShell 5.1 JSON/array boundary before large packaging.
+        with tempfile.TemporaryDirectory(prefix='signature 中文 ') as tmp:
+            files = [Path(tmp) / name for name in ('first file.ps1', 'second file.ps1')]
+            for file in files:
+                file.write_text('# Unsigned release-validator fixture; never execute.\n', encoding='utf-8')
+            for selected in (files[:1], files):
+                with self.subTest(file_count=len(selected)):
+                    self.assertEqual(build.verify_unsigned_windows_files(selected),
+                                     [{'path': str(file), 'status': 'NotSigned', 'signer': None} for file in selected])
+
     def assets(self, directory, sha='a' * 40):
         for target in publish.TARGETS:
-            prefix = 'microscopy-workbench-0.2.0-' + target
+            prefix = f'microscopy-workbench-{VERSION}-' + target
             names = [prefix + '-sources.tar.gz']
             names += [prefix + '-setup.exe', prefix + '.zip'] if target == 'windows-x64' else [prefix + '.dmg']
             records = []
@@ -109,14 +127,47 @@ class DesktopReleaseTests(unittest.TestCase):
                 (directory / name).write_bytes(data)
                 records.append({'name': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
             (directory / (prefix + '-evidence.json')).write_text(json.dumps({
-                'schema_version': 1, 'result': 'PASS', 'version': '0.2.0', 'target': target, 'source_sha': sha, 'assets': records}))
+                'schema_version': 1, 'result': 'PASS', 'version': VERSION, 'target': target, 'source_sha': sha, 'assets': records}))
+
+    def test_unsigned_windows_check_requires_exact_files_without_an_invalid_or_unexpected_signature(self):
+        files = [Path('C:/Release 应用/Microscopy Workbench.exe'), Path('C:/Release 应用/unins000.exe')]
+        records = [{'path': str(file), 'status': 'NotSigned', 'signer': None} for file in files]
+
+        def result(value):
+            return subprocess.CompletedProcess([], 0, '\ufeff' + json.dumps(value, ensure_ascii=False), '')
+
+        with patch.dict(os.environ, {'SystemRoot': 'C:/Windows'}), patch.object(build.subprocess, 'run', return_value=result(records)) as run:
+            self.assertEqual(build.verify_unsigned_windows_files(files), records)
+            command = run.call_args.args[0]
+            options = run.call_args.kwargs
+            self.assertEqual(Path(command[0]), Path('C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe'))
+            self.assertIn('-NoProfile', command)
+            self.assertIn('-NonInteractive', command)
+            self.assertTrue(options['check'])
+            self.assertEqual(json.loads(options['env']['MWB_RELEASE_SIGNATURE_FILES']), [str(file) for file in files])
+            self.assertTrue(all(str(file) not in command[-1] for file in files))
+
+        invalid = {
+            'hash mismatch': [{**records[0], 'status': 'HashMismatch'}, records[1]],
+            'unexpected signer': [{**records[0], 'signer': 'CN=Unreviewed publisher'}, records[1]],
+            'unexpected signed status': [{**records[0], 'status': 'Valid'}, records[1]],
+            'missing record': records[:1],
+            'extra record': records + [records[0]],
+            'foreign path': [{**records[0], 'path': 'C:/Other/unrelated.exe'}, records[1]],
+            'duplicate path': [records[0], records[0]],
+            'object instead of array': records[0],
+        }
+        for description, value in invalid.items():
+            with self.subTest(case=description), patch.dict(os.environ, {'SystemRoot': 'C:/Windows'}), patch.object(build.subprocess, 'run', return_value=result(value)):
+                with self.assertRaisesRegex(ValueError, 'NotSigned Authenticode state'):
+                    build.verify_unsigned_windows_files(files)
 
     def test_empty_missing_duplicate_and_foreign_asset_evidence_is_refused(self):
         for change in ('empty', 'missing', 'duplicate', 'foreign'):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 self.assets(root)
-                file = root / 'microscopy-workbench-0.2.0-windows-x64-evidence.json'
+                file = root / f'microscopy-workbench-{VERSION}-windows-x64-evidence.json'
                 report = json.loads(file.read_text())
                 if change == 'empty':
                     report['assets'] = []
@@ -125,10 +176,10 @@ class DesktopReleaseTests(unittest.TestCase):
                 elif change == 'duplicate':
                     report['assets'][1] = report['assets'][0]
                 else:
-                    report['assets'][1]['name'] = 'microscopy-workbench-0.2.0-macos-arm64.dmg'
+                    report['assets'][1]['name'] = f'microscopy-workbench-{VERSION}-macos-arm64.dmg'
                 file.write_text(json.dumps(report))
                 with self.assertRaisesRegex(ValueError, 'asset evidence'):
-                    publish.validate_assets(root, '0.2.0', 'a' * 40)
+                    publish.validate_assets(root, VERSION, 'a' * 40)
 
     def test_smoke_must_prove_science_and_native_on_the_same_commit_and_target(self):
         report = {'schema_version': 1, 'result': 'PASS', 'source_sha': 'a' * 40,
@@ -144,7 +195,7 @@ class DesktopReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assets(root)
-            files = publish.validate_assets(root, '0.2.0', 'a' * 40)
+            files = publish.validate_assets(root, VERSION, 'a' * 40)
             self.assertEqual(len(files), 8)
             for line in (root / 'SHA256SUMS.txt').read_text().splitlines():
                 digest, name = line.split('  ')
@@ -154,9 +205,9 @@ class DesktopReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assets(root)
-            (root / 'microscopy-workbench-0.2.0-windows-x64-setup.exe').write_bytes(b'different')
+            (root / f'microscopy-workbench-{VERSION}-windows-x64-setup.exe').write_bytes(b'different')
             with self.assertRaisesRegex(ValueError, 'no longer matches'):
-                publish.validate_assets(root, '0.2.0', 'a' * 40)
+                publish.validate_assets(root, VERSION, 'a' * 40)
             self.assertFalse((root / 'SHA256SUMS.txt').exists())
 
     def test_other_commit_and_unexpected_assets_are_refused(self):
@@ -164,18 +215,18 @@ class DesktopReleaseTests(unittest.TestCase):
             root = Path(tmp)
             self.assets(root)
             with self.assertRaisesRegex(ValueError, 'mismatched'):
-                publish.validate_assets(root, '0.2.0', 'b' * 40)
+                publish.validate_assets(root, VERSION, 'b' * 40)
             (root / 'unreviewed.exe').write_bytes(b'extra')
             with self.assertRaisesRegex(ValueError, 'Unexpected or missing'):
-                publish.validate_assets(root, '0.2.0', 'a' * 40)
+                publish.validate_assets(root, VERSION, 'a' * 40)
 
     def test_missing_platform_cannot_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assets(root)
-            (root / 'microscopy-workbench-0.2.0-macos-arm64.dmg').unlink()
+            (root / f'microscopy-workbench-{VERSION}-macos-arm64.dmg').unlink()
             with self.assertRaisesRegex(ValueError, 'no longer matches'):
-                publish.validate_assets(root, '0.2.0', 'a' * 40)
+                publish.validate_assets(root, VERSION, 'a' * 40)
 
     def test_non_main_context_cannot_call_github(self):
         with patch.dict(os.environ, {'GITHUB_REF': 'refs/pull/148/merge', 'GITHUB_REPOSITORY': 'wuchqwq/microscopy-workbench'}, clear=True), patch.object(publish, 'gh') as gh:
@@ -196,7 +247,7 @@ class DesktopReleaseTests(unittest.TestCase):
             self.assertFalse(remote.release['draft'])
             self.assertEqual(len(remote.release['assets']), 8)
             self.assertEqual(sum(call[:2] == ['release', 'create'] for call in remote.calls), 1)
-            published_lookup = next(i for i, call in enumerate(remote.calls) if call[:2] == ['api', 'repos/wuchqwq/microscopy-workbench/releases/tags/v0.2.0'])
+            published_lookup = next(i for i, call in enumerate(remote.calls) if call[:2] == ['api', f'repos/wuchqwq/microscopy-workbench/releases/tags/{TAG}'])
             publish_call = next(i for i, call in enumerate(remote.calls) if call[:2] == ['release', 'edit'])
             self.assertGreater(published_lookup, publish_call)
             self.assertEqual(remote.calls[publish_call - 1], ['api', 'repos/wuchqwq/microscopy-workbench/releases/314'])
@@ -208,7 +259,7 @@ class DesktopReleaseTests(unittest.TestCase):
             root = Path(tmp) / 'assets'
             root.mkdir()
             self.assets(root, sha)
-            retained = 'microscopy-workbench-0.2.0-macos-arm64.dmg'
+            retained = f'microscopy-workbench-{VERSION}-macos-arm64.dmg'
             remote.release['assets'] = [remote.asset(root / retained)]
             env = {'GITHUB_REF': 'refs/heads/main', 'GITHUB_REPOSITORY': 'wuchqwq/microscopy-workbench', 'GITHUB_SHA': sha}
             with patch.dict(os.environ, env, clear=True), patch.object(publish, 'gh', side_effect=remote), redirect_stdout(io.StringIO()):

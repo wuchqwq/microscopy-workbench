@@ -13,6 +13,7 @@ import sys
 import tarfile
 
 from prepare_desktop_runtimes import clean_env, prepare, sha256
+from desktop_windows_branding import verify_executable_branding, verify_icon_resources
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -64,7 +65,35 @@ def validate_smoke_report(report, manifest, source_sha, native=True):
     return report
 
 
-def smoke(payload, output, native=True):
+def verify_unsigned_windows_files(files):
+    """Read Authenticode state without adding or trusting any certificate."""
+    env = clean_env()
+    env['MWB_RELEASE_SIGNATURE_FILES'] = json.dumps([str(file) for file in files])
+    powershell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    # Paths are data in an environment variable, never interpolated into code.
+    script = """$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$paths = ConvertFrom-Json -InputObject $env:MWB_RELEASE_SIGNATURE_FILES
+# Windows PowerShell 5.1 can send a JSON array through the pipeline as one
+# object. Explicit foreach preserves one signature record per exact file.
+$records = @(foreach ($file in $paths) {
+    $signature = Get-AuthenticodeSignature -LiteralPath $file
+    [PSCustomObject]@{path = [string]$file; status = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject}
+})
+ConvertTo-Json -InputObject $records -Compress
+"""
+    completed = subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-Command', script],
+                               check=True, env=env, capture_output=True, encoding='utf-8', timeout=60)
+    records = json.loads(completed.stdout.lstrip('\ufeff'))
+    if (not isinstance(records, list) or len(records) != len(files) or
+        any(not isinstance(record, dict) or record.get('path') != str(file) or record.get('status') != 'NotSigned' or record.get('signer')
+            for record, file in zip(records, files))):
+        raise ValueError('Unsigned release must have NotSigned Authenticode state; invalid or unexpected signatures are refused: '
+                         + json.dumps(records, ensure_ascii=False)[:4096])
+    return records
+
+
+def smoke(payload, output, native=True, shortcut=None):
     windows = sys.platform == 'win32'
     node = payload / ('runtimes/node/node.exe' if windows else 'runtimes/node/bin/node')
     env = clean_env()
@@ -75,6 +104,8 @@ def smoke(payload, output, native=True):
     args = [node, ROOT / 'tests/desktop-release-smoke.mjs', '--app', payload, '--output', output]
     if native:
         args.append('--native')
+    if shortcut is not None:
+        args.extend(['--shortcut', shortcut])
     run(args, env)
     report = output / 'report.json'
     if not report.is_file():
@@ -101,11 +132,14 @@ def build(target, output):
     windows = lock['platform'] == 'win32'
     name = 'MicroscopyWorkbench' if windows else 'Microscopy Workbench.app'
     app = staging / name
-    run([sys.executable, ROOT / 'tools/package_desktop.py', '--runtime', ROOT / 'dist',
+    assemble_args = [sys.executable, ROOT / 'tools/package_desktop.py', '--runtime', ROOT / 'dist',
          '--electron-dist', ROOT / 'desktop-runtime/node_modules/electron/dist',
          '--node-root', inputs['node_root'], '--python-root', inputs['python_root'],
          '--third-party-materials', inputs['third_party_materials'], '--source-sha', source_sha,
-         '--platform', lock['platform'], '--arch', lock['arch'], '--output', app])
+         '--platform', lock['platform'], '--arch', lock['arch'], '--output', app]
+    if windows:
+        assemble_args.extend(['--resource-editor', ROOT / 'desktop-runtime/node_modules/resedit-cli/dist/cli.js'])
+    run(assemble_args)
     if not windows:
         sign_macos(app)
     # Test the application after relocation, with spaces and non-ASCII paths.
@@ -116,6 +150,11 @@ def build(target, output):
     bundle_details = json.loads((payload / 'BUNDLE.json').read_text(encoding='utf-8'))
     evidence = output / 'evidence'
     evidence.mkdir()
+    windows_branding = None
+    if windows:
+        icon = payload / 'runtime/assets/windows/MicroscopyWorkbench.ico'
+        windows_branding = {'portable': verify_executable_branding(app / 'Microscopy Workbench.exe', icon, version)}
+        windows_branding['portable']['authenticode'] = verify_unsigned_windows_files([app / 'Microscopy Workbench.exe'])
     smoke_reports = {'relocated': smoke(payload, evidence / 'relocated')}
     if not windows:
         run(['codesign', '--verify', '--deep', '--strict', '--verbose=2', app])
@@ -130,14 +169,24 @@ def build(target, output):
             raise RuntimeError('Inno Setup compiler is unavailable; no installer will be published')
         run([compiler, '/DAppVersion=' + version, '/DSourceRoot=' + str(app), '/DOutputRoot=' + str(assets), ROOT / 'packaging/windows.iss'])
         installer = assets / (prefix + '-setup.exe')
+        windows_branding['installer'] = verify_icon_resources(installer, icon, group_name='MAINICON')
+        windows_branding['installer']['authenticode'] = verify_unsigned_windows_files([installer])
         installed = output / 'Installed 应用'
         run([installer, '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/DIR=' + str(installed),
              '/LOG=' + str(evidence / 'windows-install.log')])
-        smoke_reports['installed'] = smoke(installed / 'resources/app', evidence / 'installed')
+        installed_icon = installed / 'resources/app/runtime/assets/windows/MicroscopyWorkbench.ico'
+        windows_branding['installed'] = verify_executable_branding(installed / 'Microscopy Workbench.exe', installed_icon, version)
+        windows_branding['uninstaller'] = verify_icon_resources(installed / 'unins000.exe', installed_icon, group_name='MAINICON')
+        windows_branding['installed']['authenticode'] = verify_unsigned_windows_files([installed / 'Microscopy Workbench.exe', installed / 'unins000.exe'])
+        shortcut = Path(os.environ['APPDATA']) / 'Microsoft/Windows/Start Menu/Programs/Microscopy Workbench.lnk'
+        smoke_reports['installed'] = smoke(installed / 'resources/app', evidence / 'installed', shortcut=shortcut)
+        (evidence / 'windows-branding.json').write_text(json.dumps(windows_branding, indent=2) + '\n', encoding='utf-8')
         run([installed / 'unins000.exe', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
              '/LOG=' + str(evidence / 'windows-uninstall.log')])
         if (installed / 'Microscopy Workbench.exe').exists():
             raise RuntimeError('Silent uninstall did not remove the installed executable')
+        if shortcut.exists():
+            raise RuntimeError('Silent uninstall did not remove the installed Start menu shortcut')
     else:
         image_root = output / 'disk-image'
         image_root.mkdir()
@@ -176,6 +225,9 @@ def build(target, output):
         'not_tested': ['real-specimen accuracy', 'every supported consumer OS version', 'third-party computer installation'],
         'assets': [{'name': file.name, 'size': file.stat().st_size, 'sha256': sha256(file)} for file in sorted(assets.iterdir())]
     }
+    if windows:
+        summary['windows_branding'] = windows_branding
+        summary['checks'].append('embedded application/setup/uninstaller icons, Windows version resources, Start menu shortcut and unsigned Authenticode state')
     (assets / (prefix + '-evidence.json')).write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(summary, indent=2), flush=True)
 

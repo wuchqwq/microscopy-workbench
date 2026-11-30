@@ -1,5 +1,5 @@
 // Run with the ordinary Node inside a relocated or installed application:
-// <bundled node> tests/desktop-release-smoke.mjs --app ABS_PAYLOAD_APP --output NEW_ABS_DIRECTORY [--native]
+// <bundled node> tests/desktop-release-smoke.mjs --app ABS_PAYLOAD_APP --output NEW_ABS_DIRECTORY [--native] [--shortcut ABS_LNK]
 // --native requires MICROSCOPY_PLAYWRIGHT_MODULE pointing to a test-only pinned
 // playwright-core/index.mjs; no browser download or test hook ships in the app.
 import assert from 'node:assert/strict';
@@ -14,10 +14,11 @@ const parameters={};
 for(let i=2;i<process.argv.length;i++){
  const key=process.argv[i];
  if(key==='--native'&&!parameters.native){parameters.native=true;continue;}
- if(!['--app','--output'].includes(key)||parameters[key.slice(2)]||!process.argv[i+1])throw Error('Usage: --app ABS_PAYLOAD_APP --output NEW_ABS_DIRECTORY [--native]');
+ if(!['--app','--output','--shortcut'].includes(key)||parameters[key.slice(2)]||!process.argv[i+1])throw Error('Usage: --app ABS_PAYLOAD_APP --output NEW_ABS_DIRECTORY [--native] [--shortcut ABS_LNK]');
  parameters[key.slice(2)]=process.argv[++i];
 }
 assert.ok(path.isAbsolute(parameters.app??'')&&path.isAbsolute(parameters.output??''),'Explicit absolute application/output directories required');
+if(parameters.shortcut)assert.ok(parameters.native&&process.platform==='win32'&&path.isAbsolute(parameters.shortcut),'Shortcut verification requires an absolute installed Windows shortcut and native validation');
 const app=realpathSync.native(parameters.app),output=path.resolve(parameters.output);
 assert.equal(existsSync(output),false,'Evidence directory must be new');
 const bundle=await import(pathToFileURL(path.join(app,'runtime/lib/desktop_bundle.mjs')).href);
@@ -111,6 +112,25 @@ tifffile.imwrite(sys.argv[1],a,photometric='minisblack',metadata=None)
   assert.equal(observed.version,metadata.version);assert.equal(observed.packaged,true);assert.equal(observed.windows.length,1);assert.equal(observed.windows[0].visible,true);
   assert.deepEqual(observed.windows[0].preferences,{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false});
   assert.ok(observed.spawns.some(child=>realpathSync.native(child.executable)===node&&child.arguments[0]===path.join(app,'runtime/tools/desktop_backend.mjs')),'Native app must own the shipped ordinary Node backend');
+  let windowsBranding;
+  if(process.platform==='win32'){
+   const branding=await import(pathToFileURL(path.join(app,'runtime/lib/desktop_branding.mjs')).href);
+   const {icon}=branding.desktopWindowIcon(process.platform);
+   assert.equal(icon,path.join(app,'runtime/assets/windows/MicroscopyWorkbench.ico'));
+   const loaded=await nativeApp.evaluate(({nativeImage},file)=>{const image=nativeImage.createFromPath(file);return {empty:image.isEmpty(),size:image.getSize()};},icon);
+   assert.equal(loaded.empty,false,'Packaged Windows icon must load in the shipped Electron');
+   assert.ok(loaded.size.width>=16&&loaded.size.height>=16);
+   windowsBranding={icon_sha256:hash(icon),native_icon_loadable:true,native_icon_size:loaded.size};
+   if(parameters.shortcut){
+    const shortcut=await nativeApp.evaluate(({shell},file)=>shell.readShortcutLink(file),parameters.shortcut);
+    assert.equal(realpathSync.native(shortcut.target),electron,'Start menu shortcut must launch the installed executable');
+    assert.equal(realpathSync.native(shortcut.icon),electron,'Start menu shortcut must use the branded executable icon');
+    assert.equal(shortcut.iconIndex,0);
+    assert.equal(shortcut.appUserModelId,branding.WINDOWS_APP_ID,'Start menu and app must share one taskbar identity');
+    windowsBranding.shortcut={result:'PASS',...shortcut};
+   }
+   log('windows_native_icon_and_shortcut',windowsBranding);
+  }
   assert.equal(await page.evaluate(()=>typeof window.require),'undefined');
   await page.screenshot({path:path.join(output,'native-workbench.png'),fullPage:true});
   await page.getByRole('button',{name:'衍射标定',exact:true}).click();await page.locator('#open-saed-workflow').click();await page.locator('#saed-dialog').waitFor({state:'visible'});
@@ -134,6 +154,7 @@ tifffile.imwrite(sys.argv[1],a,photometric='minisblack',metadata=None)
   const nativeSaved=readAnalysisWorkspace(workspace);assert.equal(nativeSaved.save_id,nativeSaveProof.save_id);assert.equal(nativeSaved.recovery_available,false);
   const nativeSnapshot=readAnalysisWorkspaceResumeSnapshot(workspace);assert.equal(nativeSnapshot.saed_study.runs[0].result.object_id,result.object_id);assert.deepEqual(objects(),stableScience);assert.equal(hash(source),sourceHash);
   report.native={result:'PASS',version:observed.version,packaged:true,visible:true,security_preferences:observed.windows[0].preferences,ordinary_node_from_bundle:true,source_unchanged:true,scientific_objects_unchanged:true,renderer_node_access:false,native_save_read_back:true,native_save:nativeSaveProof,normal_close:true};
+  if(windowsBranding)report.native.windows_branding=windowsBranding;
   log('packaged_native_window_save_close',report.native);
  }else report.not_tested.push('native Electron window');
  const finalInventory=inventory(installation);assert.deepEqual(finalInventory,originalInventory,'Running the application must not mutate the installed payload');

@@ -22,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 
+from desktop_windows_branding import brand_windows_executable, icon_frames
+
 
 SKILLS = {"crystallography-compare", "microscopy-automation", "microscopy-observe-revise",
           "microscopy-router", "ptyrad-reconstruction"}
@@ -281,6 +283,12 @@ def assemble(args):
             all((runtime/"skills/scientific-agent"/name/"SKILL.md").is_file() for name in SKILLS),
             "All five scientific Skills must be present in the compiled runtime")
     is_mac = args.platform == "darwin"
+    if not is_mac:
+        require(args.resource_editor is not None, "Windows assembly requires the explicit locked --resource-editor build tool")
+        editor = Path(args.resource_editor)
+        require(editor.is_absolute() and editor.is_file() and not editor.is_symlink(),
+                "Windows resource editor must be an explicit ordinary absolute file")
+        icon_frames(runtime/"assets/windows/MicroscopyWorkbench.ico")
     electron_source = electron/"Electron.app" if is_mac else electron
     electron_binary = electron_source/("Contents/MacOS/Electron" if is_mac else "electron.exe")
     node_binary = node/("bin/node" if is_mac else "node.exe")
@@ -306,6 +314,8 @@ def assemble(args):
         for name in ("lib", "tools", "ui", "crystallography", "capture_schemas", "skills"):
             if (runtime/name).is_dir():
                 copy_tree(runtime/name, target/name)
+        if not is_mac:
+            copy_file(runtime/"assets/windows/MicroscopyWorkbench.ico", target/"assets/windows/MicroscopyWorkbench.ico")
         if (runtime/"docs").is_dir():
             copy_markdown(runtime/"docs", target/"docs")
         for name in ("server.mjs", "science-server.mjs", "package.json", "BUILD.json", "LICENSE"):
@@ -352,6 +362,8 @@ def assemble(args):
             (stage/"electron.exe").rename(stage/(args.product_name+".exe"))
             if (stage/"electron_wer.dll").exists():
                 (stage/"electron_wer.dll").rename(stage/(args.product_name+"_wer.dll"))
+            branding = brand_windows_executable(stage/(args.product_name+".exe"),
+                target/"assets/windows/MicroscopyWorkbench.ico", version, args.product_name, editor, app/paths["node_path"])
         write_json(app/"package.json", {"name": "microscopy-workbench-desktop", "productName": args.product_name,
                    "version": version, "type": "module", "main": paths["entrypoint"], "private": True, "license": "MIT"})
         (app/"examples").mkdir()
@@ -390,6 +402,8 @@ def assemble(args):
                              "scientific_validation": "Separate exact-artifact synthetic workflow evidence is required"},
             "third_party_materials": "THIRD_PARTY_NOTICES/sources" if materials is not None else None,
             "scope": "Local microscopy tools and five scientific Skills. Credentials are not supplied; material PDE solvers and PtyRAD GPU reconstruction are outside this release qualification"}
+        if not is_mac:
+            manifest["windows_branding"] = branding
         write_json(app/"BUNDLE.json", manifest)
         (app/"README.txt").write_text(
             args.product_name+" "+version+" ("+args.platform+" "+args.arch+")\n"
@@ -419,6 +433,7 @@ def parser():
     result.add_argument("--product-name", default="Microscopy Workbench")
     result.add_argument("--bundle-id", default="org.microscopy.workbench")
     result.add_argument("--third-party-materials", help="Complete prepared notices/source archives; copied without filtering")
+    result.add_argument("--resource-editor", help="Windows only: explicit integrity-locked desktop-runtime/node_modules/resedit-cli/dist/cli.js")
     return result
 
 

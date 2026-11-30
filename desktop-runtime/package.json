@@ -11,5 +11,8 @@
   },
   "scripts": {
     "postinstall": "node node_modules/electron/install.js"
+  },
+  "devDependencies": {
+    "resedit-cli": "3.1.1"
   }
 }
