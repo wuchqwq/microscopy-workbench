@@ -5,7 +5,7 @@
 · [Release notes](RELEASE_NOTES_0.2.0.md)
 · [中文快速开始](#中文快速开始)
 
-The macOS and Windows desktop distributions carry Electron, an ordinary Node
+The macOS Apple silicon and Windows x64 desktop distributions carry Electron, an ordinary Node
 runtime and their scientific Python environment. Opening an image does not
 require a source checkout, package manager, Python installation or AI account.
 The application and the analysis workspace are separate: install the app in its
@@ -13,14 +13,19 @@ application directory and save your research in a directory you choose elsewhere
 
 ## Choose a download
 
-Use the architecture shown by your computer's system information. Apple silicon
-and Intel Macs have separate downloads; Windows has an x64 build. Linux remains
-available through the [source installation](INSTALL.md).
+Version 0.2.0 provides macOS **Apple silicon (arm64)** and **Windows x64** builds.
+Linux remains available through the [source installation](INSTALL.md).
+
+**Intel Mac packages are not provided in this release.** The pinned Numba
+dependency has no official Intel Mac binary artifacts; upstream moved that
+platform to community support from Numba 0.63. See the
+[Numba support notice](https://numba.readthedocs.io/en/0.64.0/reference/deprecation.html#deprecation-of-macos-x86-64-intel-platform-support).
+A custom source-built profile needs its own validation. This release retains
+the full CPU dependency profile on its two published targets.
 
 | Computer / format | Version 0.2.0 asset | Open after installation |
 | --- | --- | --- |
 | Mac with Apple silicon, DMG | [microscopy-workbench-0.2.0-macos-arm64.dmg](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64.dmg) | `Microscopy Workbench.app` |
-| Mac with Intel processor, DMG | [microscopy-workbench-0.2.0-macos-x64.dmg](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-x64.dmg) | `Microscopy Workbench.app` |
 | Windows x64, per-user installer | [microscopy-workbench-0.2.0-windows-x64-setup.exe](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-setup.exe) | Installed Microscopy Workbench shortcut |
 | Windows x64, portable directory | [microscopy-workbench-0.2.0-windows-x64.zip](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64.zip) | `MicroscopyWorkbench\Microscopy Workbench.exe` |
 
@@ -52,7 +57,7 @@ notarization or Authenticode signature.
 
 ## Install and open on macOS
 
-1. Download the DMG for your Mac's processor and open it.
+1. On an Apple silicon Mac, download the arm64 DMG and open it.
 2. Copy **Microscopy Workbench.app** to **Applications**, or to your own
    `~/Applications` directory. Eject the DMG after copying.
 3. Open the copied app. The release uses an **ad-hoc signature**; it is not
@@ -194,14 +199,12 @@ instrument calibration or real-specimen accuracy.
 | Target | Published evidence |
 | --- | --- |
 | macOS arm64 | [macos-arm64-evidence.json](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64-evidence.json) |
-| macOS x64 | [macos-x64-evidence.json](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-x64-evidence.json) |
 | Windows x64 | [windows-x64-evidence.json](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-evidence.json) |
 
 Project code is MIT-licensed. Bundled third-party components retain their own
 licenses and notices. Matching materials accompany each platform:
 
 - [macOS arm64 source materials](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64-sources.tar.gz)
-- [macOS x64 source materials](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-x64-sources.tar.gz)
 - [Windows x64 source materials](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-sources.tar.gz)
 
 Keep the bundled third-party notices when redistributing an unmodified package.
@@ -211,10 +214,15 @@ versions; optional packages installed separately need their own provenance.
 ## 中文快速开始
 
 从[最新发布页](https://github.com/wuchqwq/microscopy-workbench/releases/latest)
-选择与你的电脑对应的发行包：Mac Apple 芯片用 `macos-arm64.dmg`，Intel Mac
-用 `macos-x64.dmg`，Windows 用 `windows-x64-setup.exe`，或完整解压
+选择与你的电脑对应的发行包：Mac Apple 芯片用 `macos-arm64.dmg`，Windows x64
+用 `windows-x64-setup.exe`，或完整解压
 `windows-x64.zip` 后运行其中的 `Microscopy Workbench.exe`。发行包自带 Node、
 Python 和 Electron，无须另配开发环境；Linux 继续使用[源码安装](INSTALL.md)。
+
+**0.2.0 不提供 Intel Mac 发行包。**本次固定的 Numba 版本没有官方 Intel Mac
+二进制发行物，见[上游支持说明](https://numba.readthedocs.io/en/0.64.0/reference/deprecation.html#deprecation-of-macos-x86-64-intel-platform-support)。
+自行从源码构建的环境需要单独验证。正式发布的两个目标保留完整 CPU 科学依赖，
+包括 diffsims。
 
 Mac 打开 DMG 后，将 **Microscopy Workbench.app** 复制到 Applications，再打开
 复制后的应用。此版为 ad-hoc 签名，尚无 Apple Developer ID 和公证；若系统提示

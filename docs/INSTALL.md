@@ -1,11 +1,16 @@
 # Desktop downloads and source installation
 
-For the self-contained **macOS and Windows desktop app**, use the [latest
+For the self-contained **macOS Apple silicon and Windows x64 desktop app**, use the [latest
 GitHub Release](https://github.com/wuchqwq/microscopy-workbench/releases/latest)
 and follow the [desktop installation and upgrade guide](DESKTOP_RELEASE.md).
 The DMG, Windows installer and portable ZIP carry their own Electron, Node and
 scientific Python. No source checkout or separate runtime installation is needed
 for those packages. Keep analysis workspaces outside the application directory.
+Version 0.2.0 has no Intel Mac package because its pinned Numba dependency has
+no official Intel Mac binary distribution. A custom source-built environment
+requires separate dependency and scientific validation; these instructions do
+not qualify the complete desktop profile on Intel Macs. See the
+[upstream support policy](https://numba.readthedocs.io/en/0.64.0/reference/deprecation.html#deprecation-of-macos-x86-64-intel-platform-support).
 
 The instructions below are for a **source checkout**, including Linux and
 development use. They prepare a local environment instead of downloading the

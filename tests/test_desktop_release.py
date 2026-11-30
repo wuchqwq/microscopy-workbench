@@ -56,7 +56,7 @@ class DesktopReleaseTests(unittest.TestCase):
                 elif change == 'duplicate':
                     report['assets'][1] = report['assets'][0]
                 else:
-                    report['assets'][1]['name'] = 'microscopy-workbench-0.2.0-macos-x64.dmg'
+                    report['assets'][1]['name'] = 'microscopy-workbench-0.2.0-macos-arm64.dmg'
                 file.write_text(json.dumps(report))
                 with self.assertRaisesRegex(ValueError, 'asset evidence'):
                     publish.validate_assets(root, '0.2.0', 'a' * 40)
@@ -76,7 +76,7 @@ class DesktopReleaseTests(unittest.TestCase):
             root = Path(tmp)
             self.assets(root)
             files = publish.validate_assets(root, '0.2.0', 'a' * 40)
-            self.assertEqual(len(files), 11)
+            self.assertEqual(len(files), 8)
             for line in (root / 'SHA256SUMS.txt').read_text().splitlines():
                 digest, name = line.split('  ')
                 self.assertEqual(digest, hashlib.sha256((root / name).read_bytes()).hexdigest())
@@ -104,7 +104,7 @@ class DesktopReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assets(root)
-            (root / 'microscopy-workbench-0.2.0-macos-x64.dmg').unlink()
+            (root / 'microscopy-workbench-0.2.0-macos-arm64.dmg').unlink()
             with self.assertRaisesRegex(ValueError, 'no longer matches'):
                 publish.validate_assets(root, '0.2.0', 'a' * 40)
 

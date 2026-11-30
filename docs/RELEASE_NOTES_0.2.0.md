@@ -1,6 +1,6 @@
 # Microscopy Workbench 0.2.0
 
-Version 0.2.0 packages the microscopy workbench for macOS and Windows with its
+Version 0.2.0 packages the microscopy workbench for macOS Apple silicon and Windows x64 with its
 own Electron, Node and scientific Python environment. The desktop, CLI and MCP
 routes retain the same immutable scientific records and original request
 journals. [Download the release](https://github.com/wuchqwq/microscopy-workbench/releases/tag/v0.2.0)
@@ -15,13 +15,18 @@ of this notes file in a branch is not a claim that publication has completed.
 | Target | Assets |
 | --- | --- |
 | macOS Apple silicon | `microscopy-workbench-0.2.0-macos-arm64.dmg` |
-| macOS Intel x64 | `microscopy-workbench-0.2.0-macos-x64.dmg` |
 | Windows x64 | `microscopy-workbench-0.2.0-windows-x64-setup.exe` and `microscopy-workbench-0.2.0-windows-x64.zip` |
 
 The Mac application is ad-hoc signed, without Apple Developer ID signing or
 notarization. The Windows distribution is unsigned by this project. The guide
 explains the normal operating-system prompts; a successful CI run is not a
 trusted-publisher signature.
+
+There is no Intel Mac package in 0.2.0: the pinned Numba version has no official
+Intel Mac binary artifacts, following its
+[upstream support change](https://numba.readthedocs.io/en/0.64.0/reference/deprecation.html#deprecation-of-macos-x86-64-intel-platform-support).
+Custom source-built environments require separate validation. The two published
+targets retain the full CPU scientific dependency profile, including diffsims.
 
 The packages carry the dependencies for core image operations, SAED, classical
 GPA, ASE/diffsims structure analysis, RosettaSciIO DM3/DM4 reading and HDF5
@@ -102,9 +107,11 @@ merge an obsolete integration wholesale.
 
 ## 中文说明
 
-0.2.0 将当前工作台打包为 macOS（Apple 芯片、Intel）和 Windows x64 桌面发行版，
+0.2.0 将当前工作台打包为 macOS Apple 芯片和 Windows x64 桌面发行版，
 自带 Electron、Node 及科学计算 Python。下载后按[桌面安装指南](DESKTOP_RELEASE.md#中文快速开始)
 安装，工作区选择在应用目录之外，升级只替换应用并保留整个工作区及原始数据。
+本次不提供 Intel Mac 包：固定的 Numba 依赖缺少上游官方 Intel Mac 二进制发行物。
+自行源码构建需另行验证；两个正式目标均保留完整 CPU 科学依赖及 diffsims。
 
 主要功能包括 SAED 斑点检测/手动修订、有界晶格模型比较、结果保存重开与导出；
 统一的任务目录与后端自检可明确显示哪些工具已注册、依赖是否满足以及缺失原因。

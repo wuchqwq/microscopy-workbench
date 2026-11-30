@@ -182,7 +182,7 @@ def build(target, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--target', choices=['macos-arm64', 'macos-x64', 'windows-x64'], required=True)
+    parser.add_argument('--target', choices=['macos-arm64', 'windows-x64'], required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     build(args.target, args.output)

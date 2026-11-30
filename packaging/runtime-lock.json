@@ -17,19 +17,6 @@
         "sha256": "ae7030747b3daddea6925f4e270918c5d977f0347fe5d03adae94ce3a630ed74"
       }
     },
-    "macos-x64": {
-      "platform": "darwin",
-      "arch": "x64",
-      "node": {
-        "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-x64.tar.gz",
-        "sha256": "977614af0504c81045e7fd85596dbca0e5f951b96681516dadafedcca8c447f7",
-        "root": "node-v24.22.3-darwin-x64"
-      },
-      "python": {
-        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-x86_64-apple-darwin-install_only.tar.gz",
-        "sha256": "0c3b06cbceff2c45077eb81718e604893401365a394f16a7ac380e92ce150e41"
-      }
-    },
     "windows-x64": {
       "platform": "win32",
       "arch": "x64",
@@ -43,5 +30,6 @@
         "sha256": "9c22438c8f107dc88505394a87a61aab3504d33d1ce4e22eb177381e5e9b244f"
       }
     }
-  }
+  },
+  "bootstrap_pip_version": "26.3"
 }

@@ -1,6 +1,6 @@
 # Microscopy Workbench
 
-**Desktop downloads for macOS and Windows:** choose your platform from the [latest GitHub Release](https://github.com/wuchqwq/microscopy-workbench/releases/latest). The desktop distribution carries Electron, Node and the scientific Python environment. See [installation, first launch and upgrades](docs/DESKTOP_RELEASE.md) and the [0.2.0 release notes](docs/RELEASE_NOTES_0.2.0.md).
+**Desktop downloads for macOS Apple silicon and Windows x64:** choose your platform from the [latest GitHub Release](https://github.com/wuchqwq/microscopy-workbench/releases/latest). The desktop distribution carries Electron, Node and the scientific Python environment. See [installation, first launch and upgrades](docs/DESKTOP_RELEASE.md) and the [0.2.0 release notes](docs/RELEASE_NOTES_0.2.0.md).
 
 **An AI-assisted crystallography workbench, with the researcher in the loop.**
 
@@ -37,7 +37,7 @@ The [current status](docs/DEVELOPMENT_STATUS.md) separates implemented functiona
 
 ### Desktop app: macOS and Windows
 
-Download the matching **macOS Apple silicon / Intel DMG**, **Windows x64 installer**, or **Windows x64 portable ZIP** from [Releases](https://github.com/wuchqwq/microscopy-workbench/releases/latest). You do not need a separate Node, Python, Electron or source checkout for these distributions. The [desktop guide](docs/DESKTOP_RELEASE.md) explains checksum verification and the first-launch prompts for the ad-hoc-signed Mac app and unsigned Windows distribution.
+Download the **macOS Apple silicon DMG**, **Windows x64 installer**, or **Windows x64 portable ZIP** from [Releases](https://github.com/wuchqwq/microscopy-workbench/releases/latest). You do not need a separate Node, Python, Electron or source checkout for these distributions. Version 0.2.0 does not provide an Intel Mac package; the [desktop guide](docs/DESKTOP_RELEASE.md) explains the upstream dependency limit, checksum verification and first-launch prompts for the ad-hoc-signed Mac app and unsigned Windows distribution.
 
 Open the app, choose an analysis workspace **outside the application directory**, and select an original image. Explicitly save the workspace before closing; reopen that same directory to continue. Local image analysis does not require a model account. Core image tools, GPA, ASE/diffsims, RosettaSciIO and HDF5 dependencies are included; their scientific input requirements still apply.
 

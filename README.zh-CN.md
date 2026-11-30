@@ -1,6 +1,6 @@
 # Microscopy Workbench
 
-**macOS 与 Windows 桌面版下载：**在 [GitHub 最新发布页](https://github.com/wuchqwq/microscopy-workbench/releases/latest)选择对应平台。桌面发行包自带 Electron、Node 和科学计算 Python 环境，参见[安装、首次打开与升级](docs/DESKTOP_RELEASE.md#中文快速开始)及 [0.2.0 发布说明](docs/RELEASE_NOTES_0.2.0.md)。
+**macOS Apple 芯片与 Windows x64 桌面版下载：**在 [GitHub 最新发布页](https://github.com/wuchqwq/microscopy-workbench/releases/latest)选择对应平台。桌面发行包自带 Electron、Node 和科学计算 Python 环境，参见[安装、首次打开与升级](docs/DESKTOP_RELEASE.md#中文快速开始)及 [0.2.0 发布说明](docs/RELEASE_NOTES_0.2.0.md)。
 
 **由 AI 协助分析、研究者在循环中引导的晶体学工作台。**
 
@@ -37,7 +37,7 @@ Microscopy Workbench 是一个开源工作台，用于从显微图像建立可�
 
 ### macOS 与 Windows 桌面版
 
-从[发布页](https://github.com/wuchqwq/microscopy-workbench/releases/latest)下载对应的 **macOS Apple 芯片 / Intel DMG**、**Windows x64 安装程序**或 **Windows x64 便携 ZIP**。这些发行包不要求另装 Node、Python、Electron 或下载源码。[桌面版指南](docs/DESKTOP_RELEASE.md#中文快速开始)说明了校验和、Mac ad-hoc 签名及 Windows 未签名版本的首次打开提示。
+从[发布页](https://github.com/wuchqwq/microscopy-workbench/releases/latest)下载 **macOS Apple 芯片 DMG**、**Windows x64 安装程序**或 **Windows x64 便携 ZIP**。这些发行包不要求另装 Node、Python、Electron 或下载源码。0.2.0 不提供 Intel Mac 包；[桌面版指南](docs/DESKTOP_RELEASE.md#中文快速开始)说明了上游依赖限制、校验和、Mac ad-hoc 签名及 Windows 未签名版本的首次打开提示。
 
 打开应用后，选择**应用目录之外**的分析工作区，再选择原始图像。关闭前明确保存，之后选择同一工作区继续。本地图像分析不需要模型账号。发行环境包含基础图像、GPA、ASE/diffsims、RosettaSciIO 与 HDF5 依赖；每种科学方法仍要求输入满足各自的条件。
 

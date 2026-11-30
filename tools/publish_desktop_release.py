@@ -14,7 +14,7 @@ import time
 import urllib.parse
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGETS = ('macos-arm64', 'macos-x64', 'windows-x64')
+TARGETS = ('macos-arm64', 'windows-x64')
 
 
 def sha256(file):

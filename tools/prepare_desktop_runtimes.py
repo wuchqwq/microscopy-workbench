@@ -96,8 +96,13 @@ def collect_sources(python, destination):
             record = json.load(response)
         candidates = [entry for entry in record['urls'] if entry['packagetype'] == 'sdist']
         if not candidates:
-            raise ValueError('No corresponding source archive for ' + name + '==' + version)
-        entry = sorted(candidates, key=lambda item: item['filename'])[0]
+            overrides = json.loads((ROOT / 'packaging/python-source-overrides.json').read_text())
+            override = overrides.get(name.lower() + '==' + version)
+            if override is None:
+                raise ValueError('No corresponding source archive for ' + name + '==' + version)
+            entry = {'filename': override['filename'], 'url': override['url'], 'digests': {'sha256': override['sha256']}}
+        else:
+            entry = sorted(candidates, key=lambda item: item['filename'])[0]
         if Path(entry['filename']).name != entry['filename']:
             raise ValueError('Invalid upstream source filename')
         archive = destination / entry['filename']
@@ -142,6 +147,13 @@ def prepare(target, output):
     node = node_root / ('node.exe' if sys.platform == 'win32' else 'bin/node')
     if not python.is_file() or not node.is_file():
         raise ValueError('Downloaded runtime layout does not match the locked distribution')
+    # PBS carries pip installed from its build-time local wheel, which retains
+    # a direct_url.json pointing at the upstream builder's temporary directory.
+    # Reinstall the exact declared version from the public index rather than
+    # deleting provenance or relaxing the assembler's direct-source refusal.
+    bootstrap_report = output / 'pip-bootstrap-report.json'
+    run([python, '-I', '-m', 'pip', 'install', '--force-reinstall', '--no-deps', '--only-binary=:all:',
+         '--no-warn-script-location', '--report', bootstrap_report, 'pip==' + lock['bootstrap_pip_version']])
     report = output / 'pip-install-report.json'
     run([python, '-I', '-m', 'pip', 'install', '--only-binary=:all:', '--no-warn-script-location',
          '--report', report, '-r', ROOT / 'requirements-desktop.txt'])
@@ -149,6 +161,8 @@ def prepare(target, output):
     materials = output / 'third-party-sources'
     collect_sources(python, materials)
     shutil.copy2(report, materials / report.name)
+    shutil.copy2(bootstrap_report, materials / bootstrap_report.name)
+    shutil.copy2(ROOT / 'packaging/python-source-overrides.json', materials / 'python-source-overrides.json')
     inputs = {
         'schema_version': 1, 'target': target, 'node': selected['node'], 'python': selected['python'],
         'node_version': lock['node_version'], 'python_version': lock['python_version'],
@@ -170,7 +184,7 @@ def prepare(target, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--target', choices=['macos-arm64', 'macos-x64', 'windows-x64'], required=True)
+    parser.add_argument('--target', choices=['macos-arm64', 'windows-x64'], required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     prepare(args.target, args.output)

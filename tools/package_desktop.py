@@ -191,7 +191,7 @@ assert all(inside(p) for p in sys.path), "Python imports depend on external deve
 assert sys.version_info[:2] == (3,13), "The declared bundled Python layout requires Python 3.13"
 components=[]
 for d in metadata.distributions():
-    assert not d.read_text('direct_url.json'), "Direct/local Python installation requires separate review"
+    assert not d.read_text('direct_url.json'), "Direct/local Python installation requires separate review: "+d.metadata['Name']+"=="+d.version
     components.append({'name':d.metadata['Name'],'version':d.version,'license_expression':d.metadata.get('License-Expression')})
 import numpy as np, tifffile
 samples=pathlib.Path(sys.argv[2]); y,x=np.mgrid[:64,:64]
