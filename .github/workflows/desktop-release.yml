@@ -25,6 +25,11 @@ on:
         default: false
 permissions:
   contents: read
+defaults:
+  run:
+    # GitHub's bash invocation is fail-fast on every native command, including
+    # on Windows. A later passing command must not hide a failed Python test.
+    shell: bash
 concurrency:
   group: desktop-distributions-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

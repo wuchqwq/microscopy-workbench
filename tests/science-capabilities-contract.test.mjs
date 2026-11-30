@@ -93,6 +93,15 @@ test('real subprocess rejects self-contradictory probe readiness, and cancellati
  }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test('a running cold structure probe remains cancellable before its longer deadline',{timeout:10000},async()=>{
+ const directory=temp(),fake=path.join(directory,'slow-structure-import.py'),controller=new AbortController();
+ writeFileSync(fake,'import time\ntime.sleep(120)\n');
+ const pending=probeScienceDependencies({python,scope:'structure',groups:['structure'],probeScript:fake,signal:controller.signal});
+ const cancel=setTimeout(()=>controller.abort(),100);
+ try{const stopped=await pending;assert.equal(stopped.error,'cancelled');assert.deepEqual(stopped.groups,{});}
+ finally{clearTimeout(cancel);controller.abort();rmSync(directory,{recursive:true,force:true});}
+});
+
 test('Python probe requires callable submodules and respects exact versions, including DM and diffsims',()=>{
  const script=`import runpy,sys,types,json
 p=runpy.run_path(sys.argv[1]); g=p['inspect'].__globals__

@@ -113,7 +113,11 @@ export async function probeScienceDependencies({python,scope,groups,probeScript=
   try{
    child=spawn(python,['-B',probeScript,groups.join(',')],{stdio:['ignore','pipe','pipe'],windowsHide:true,env});
    signal?.addEventListener('abort',cancel,{once:true});
-   timer=setTimeout(()=>stop('probe_timeout_15s'),15000);
+   // A fresh packaged ASE/diffsims environment initializes its import caches.
+   // Native Mac/Windows release probes exceeded 15 s despite intact packages;
+   // allow that cold start while retaining a finite budget and prompt abort.
+   const timeoutMs=scope==='structure'?60000:15000;
+   timer=setTimeout(()=>stop('probe_timeout_'+(timeoutMs/1000)+'s'),timeoutMs);
    child.stdout?.on('data',(chunk:Buffer)=>{stdout+=chunk.toString('utf8');if(Buffer.byteLength(stdout)>131072)stop('probe_output_limit');});
    child.stderr?.on('data',(chunk:Buffer)=>{stderr+=chunk.toString('utf8');if(Buffer.byteLength(stderr)>65536)stop('probe_error_limit');});
    child.once('error',(error:Error)=>finish(failure(stopped??'python_spawn_failed: '+error.message.slice(0,180))));

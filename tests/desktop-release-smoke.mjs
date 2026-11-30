@@ -61,7 +61,7 @@ try{
  const capabilities=JSON.parse(stdout);writeFileSync(path.join(output,'capabilities.json'),JSON.stringify(capabilities,null,2)+'\n');
  const exclusions=new Set(['ptyrad_engine','phasefield_pde']);
  assert.ok(Array.isArray(capabilities.capabilities)&&capabilities.capabilities.length>=16);
- for(const capability of capabilities.capabilities)if(!exclusions.has(capability.id))assert.ok(['dependencies_checked','external_cli_dependencies_checked'].includes(capability.status),capability.id+': '+capability.status);
+ for(const capability of capabilities.capabilities)if(!exclusions.has(capability.id))assert.ok(['dependencies_checked','external_cli_dependencies_checked'].includes(capability.status),capability.id+': '+capability.status+' '+JSON.stringify({error:capability.dependency_probe?.error,blocked_reasons:capability.blocked_reasons}));
  log('bundled_cpu_capabilities',{capabilities:capabilities.capabilities.map(c=>({id:c.id,status:c.status})),scientific_execution:false});
  await command(python,['-I','-B','-c',String.raw`import sys,numpy as np,tifffile
 y,x=np.indices((96,96));a=np.zeros((96,96),dtype=np.float32)
@@ -105,7 +105,7 @@ tifffile.imwrite(sys.argv[1],a,photometric='minisblack',metadata=None)
   const driver=process.env.MICROSCOPY_PLAYWRIGHT_MODULE;assert.ok(path.isAbsolute(driver??''),'--native requires MICROSCOPY_PLAYWRIGHT_MODULE');
   const {_electron}=await import(pathToFileURL(driver).href);const loader=fileURLToPath(new URL('./desktop-release-native-loader.cjs',import.meta.url));
   nativeApp=await _electron.launch({executablePath:electron,args:['-r',loader,'--workspace',workspace],env:{...process.env,MWB_DESKTOP_PROFILE:profile},cwd:output,timeout:180000});
-  const page=await nativeApp.firstWindow({timeout:180000});await page.waitForLoadState('domcontentloaded');await page.waitForFunction(()=>Boolean(window.workbenchDesktop)&&document.querySelector('#source-name')?.textContent!=='正在读取图像来源…',null,{timeout:60000});
+  const page=await nativeApp.firstWindow({timeout:180000});await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/(?:#[a-f0-9]{48})?$/,{waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>{const name=document.querySelector('#source-name');return Boolean(window.workbenchDesktop&&name&&name.textContent?.trim()&&name.textContent!=='正在读取图像来源…');},null,{timeout:60000});
   const observed=await nativeApp.evaluate(({app,BrowserWindow})=>({version:app.getVersion(),packaged:app.isPackaged,windows:BrowserWindow.getAllWindows().map(window=>({visible:window.isVisible(),preferences:Object.fromEntries(['sandbox','contextIsolation','nodeIntegration','webSecurity','allowRunningInsecureContent','webviewTag'].map(key=>[key,window.webContents.getLastWebPreferences()[key]]))})),spawns:globalThis.__mwbNativeReleaseProbe.spawns}));
   assert.equal(observed.version,metadata.version);assert.equal(observed.packaged,true);assert.equal(observed.windows.length,1);assert.equal(observed.windows[0].visible,true);
   assert.deepEqual(observed.windows[0].preferences,{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false});

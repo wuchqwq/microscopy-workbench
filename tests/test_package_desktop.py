@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import plistlib
 import struct
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -73,22 +74,27 @@ class NativeHeaders(unittest.TestCase):
             packager.require_architecture(file, "win32", "x64")
 
     def test_only_relative_contained_nonbroken_links_survive(self):
-        write(self.root/"inside/target", "payload")
-        link = self.root/"inside/link"
+        payload = self.root/"payload"
+        write(payload/"inside/target", "payload")
+        write(self.root/"outside", "ordinary file outside the payload")
+        link = payload/"inside/link"
         try:
             link.symlink_to("target")
         except OSError as error:
             self.skipTest("Test host cannot create symbolic links: "+str(error))
-        packager.check_tree(self.root)
-        link.unlink(); link.symlink_to(self.root/"inside/target")
+        packager.check_tree(payload)
+        link.unlink(); link.symlink_to(payload/"inside/target")
         with self.assertRaisesRegex(ValueError, "Absolute"):
-            packager.check_tree(self.root)
+            packager.check_tree(payload)
         link.unlink(); link.symlink_to("missing")
         with self.assertRaisesRegex(ValueError, "Broken"):
-            packager.check_tree(self.root)
-        link.unlink(); link.symlink_to("../../")
+            packager.check_tree(payload)
+        # Windows distinguishes file/directory symlinks. Use a real file and
+        # native path separators so this tests containment, not a malformed link.
+        link.unlink(); link.symlink_to(Path("..")/".."/"outside")
+        self.assertEqual(link.resolve(strict=True), (self.root/"outside").resolve())
         with self.assertRaisesRegex(ValueError, "escapes"):
-            packager.check_tree(self.root)
+            packager.check_tree(payload)
 
 
 class DesktopAssembly(unittest.TestCase):
@@ -199,6 +205,7 @@ class DesktopAssembly(unittest.TestCase):
         self.assertTrue((moved_app/manifest["python_path"]).is_file())
         return relocated, moved_app
 
+    @unittest.skipIf(sys.platform == "win32", "Synthetic macOS payload needs POSIX executable mode bits; native macOS CI runs this case")
     def test_mac_apple_silicon_payload_and_helper_branding(self):
         args = self.inputs("darwin", "arm64")
         outer, _ = self.assert_payload(args)
@@ -209,6 +216,7 @@ class DesktopAssembly(unittest.TestCase):
         helper = plistlib.loads((outer/"Contents/Frameworks/Electron Helper.app/Contents/Info.plist").read_bytes())
         self.assertEqual(helper["CFBundleName"], "Microscopy Workbench Helper")
 
+    @unittest.skipIf(sys.platform == "win32", "Synthetic macOS payload needs POSIX executable mode bits; native macOS CI runs this case")
     def test_mac_intel_payload_uses_x64_evidence(self):
         self.assert_payload(self.inputs("darwin", "x64"))
 
@@ -234,8 +242,10 @@ class DesktopAssembly(unittest.TestCase):
         self.assertFalse(Path(args.output).exists())
 
     def test_mixed_python_extension_prevents_publishing_any_output(self):
-        args = self.inputs("darwin", "arm64")
-        write(self.extension, binary_bytes("darwin", "x64"))
+        # PE fixtures do not require POSIX mode bits, so every test host covers
+        # a foreign architecture in a copied dependency (not only its main exe).
+        args = self.inputs("win32", "x64")
+        write(self.extension, binary_bytes("win32", "arm64"))
         with self.assertRaisesRegex(ValueError, "Mixed native"):
             self.assemble(args)
         self.assertFalse(Path(args.output).exists())
