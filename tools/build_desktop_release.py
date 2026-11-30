@@ -73,9 +73,12 @@ def verify_unsigned_windows_files(files):
     # Paths are data in an environment variable, never interpolated into code.
     script = """$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-$records = @(ConvertFrom-Json $env:MWB_RELEASE_SIGNATURE_FILES | ForEach-Object {
-    $signature = Get-AuthenticodeSignature -LiteralPath $_
-    [PSCustomObject]@{path = $_; status = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject}
+$paths = ConvertFrom-Json -InputObject $env:MWB_RELEASE_SIGNATURE_FILES
+# Windows PowerShell 5.1 can send a JSON array through the pipeline as one
+# object. Explicit foreach preserves one signature record per exact file.
+$records = @(foreach ($file in $paths) {
+    $signature = Get-AuthenticodeSignature -LiteralPath $file
+    [PSCustomObject]@{path = [string]$file; status = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject}
 })
 ConvertTo-Json -InputObject $records -Compress
 """
@@ -85,7 +88,8 @@ ConvertTo-Json -InputObject $records -Compress
     if (not isinstance(records, list) or len(records) != len(files) or
         any(not isinstance(record, dict) or record.get('path') != str(file) or record.get('status') != 'NotSigned' or record.get('signer')
             for record, file in zip(records, files))):
-        raise ValueError('Unsigned release must have NotSigned Authenticode state; invalid or unexpected signatures are refused')
+        raise ValueError('Unsigned release must have NotSigned Authenticode state; invalid or unexpected signatures are refused: '
+                         + json.dumps(records, ensure_ascii=False)[:4096])
     return records
 
 

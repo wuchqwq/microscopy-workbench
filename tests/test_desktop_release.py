@@ -103,6 +103,19 @@ class ReleaseApi:
 
 
 class DesktopReleaseTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == 'win32', 'Actual Windows PowerShell Authenticode boundary')
+    def test_windows_powershell_reads_one_and_multiple_unsigned_files_individually(self):
+        # These scripts are only inspected, never executed. This exercises the
+        # real Windows PowerShell 5.1 JSON/array boundary before large packaging.
+        with tempfile.TemporaryDirectory(prefix='signature 中文 ') as tmp:
+            files = [Path(tmp) / name for name in ('first file.ps1', 'second file.ps1')]
+            for file in files:
+                file.write_text('# Unsigned release-validator fixture; never execute.\n', encoding='utf-8')
+            for selected in (files[:1], files):
+                with self.subTest(file_count=len(selected)):
+                    self.assertEqual(build.verify_unsigned_windows_files(selected),
+                                     [{'path': str(file), 'status': 'NotSigned', 'signer': None} for file in selected])
+
     def assets(self, directory, sha='a' * 40):
         for target in publish.TARGETS:
             prefix = f'microscopy-workbench-{VERSION}-' + target
