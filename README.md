@@ -1,53 +1,49 @@
 # Microscopy Workbench
 
-**Desktop downloads for macOS Apple silicon and Windows x64:** choose your platform from the [latest GitHub Release](https://github.com/wuchqwq/microscopy-workbench/releases/latest). The desktop distribution carries Electron, Node and the scientific Python environment. See [installation, first launch and upgrades](docs/DESKTOP_RELEASE.md) and the [0.2.0 release notes](docs/RELEASE_NOTES_0.2.0.md).
+**电子显微与晶体学科研工作台**
 
-**An AI-assisted crystallography workbench, with the researcher in the loop.**
+[简体中文](README.md) · [English](README.en.md) · [最新版本下载](https://github.com/wuchqwq/microscopy-workbench/releases/latest) · [使用指南](docs/WORKBENCH_WORKFLOW.zh-CN.md)
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[![Release](https://img.shields.io/github/v/release/wuchqwq/microscopy-workbench)](https://github.com/wuchqwq/microscopy-workbench/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Microscopy Workbench is an open-source workbench for building traceable crystallographic evidence from microscopy images. An AI Agent uses the **Model Context Protocol (MCP)** and installable **Skills** to automate bounded analysis with explicit scientific tools. The researcher guides the question, selects or corrects regions and measurements, reviews alternatives, and decides what the evidence supports.
+## 项目简介
 
-The local Image Panel, structured CLI and MCP provider share saved scientific objects and request journals. You can also inspect images and measure them **without an AI model**. The core supports Windows, macOS and Linux without DigitalMicrograph, GMS or the separate `mcp-dm` repository. Native desktop and platform qualification have narrower, separately recorded scopes.
+面向材料科学与电子显微学的开源科研工作台，支持 SAED、FFT、GPA、STEM 图像分析及晶体结构比较，提供 MCP + Skills 的研究者在环 AI 辅助工作流。
 
-## The working loop
+Microscopy Workbench 从原始显微图像和衍射数据出发，将图像浏览、科学计算、晶体学比较与结果管理统一到一个本地工作区。它既是可以独立使用的桌面分析软件，也是可供外部 AI Agent 调用的科学计算工具集。
 
-1. **Open and inspect.** Select the real source, frame or dataset. Inspect the original numerical data, signed calibration and explicit unknowns.
-2. **Guide the analysis.** Select one or more ROIs. For the observation/Agent route, save an observation or question and hand the exact context to a connected Agent. Basic ROI → FFT does not require a reason or an explicit workspace save.
-3. **Let the Agent do the bounded work.** Reuse saved FFTs and measurements where their inputs are verified. Run the relevant numerical tools, compare supplied structure hypotheses, or propose a budgeted next observation.
-4. **Review and correct.** Return to the source beside the FFT, inspect unmatched evidence, adjust a saved ROI or peak, and explicitly continue from the revised record.
-5. **Save and resume.** Save the analysis workspace, retain original request IDs, and reopen or query existing results before starting new work.
+研究者负责提出问题、选择或修正区域与测量、复核证据；AI 通过 MCP（模型上下文协议）与可安装的 Skills 调用明确的科学工具，协助执行分析和组织后续步骤。桌面 GUI、结构化 CLI 和 MCP provider 共用同一套科学对象及请求记录，不需要 AI 也可以完成本地图像观察与测量。
 
-“Hand to Agent” prepares an explicit handoff for an already connected client. It does not embed a chat, select a model or automatically wake an Agent. See the bilingual [workflow guide](docs/WORKBENCH_WORKFLOW.md) and [Agent guide](README.agent.md).
+项目不依赖 DigitalMicrograph、GMS 或独立的 `mcp-dm` 仓库。
 
-## What is available
+## 快速开始
 
-- **Image-first exploration.** Inspect supported TIFF and optional DM3/DM4 inputs, numerical values, profiles and calibrated or pixel-only measurements. Save multiple editable ROIs on one source frame, keep source/ROI/FFT views side by side, and return to the exact FFT input rather than a newer selection.
-- **FFT and reflection evidence.** Compute local FFTs, locate/refine numerical peak candidates, and retain reciprocal vectors, spacings, uncertainties and unmatched observations. A numerical maximum is not automatically a true reflection.
-- **SAED workflow and backend discovery.** Analyse a declared reciprocal scalar image with detected or revised spots, independent scale/centre, explicit finite indexing models, saved review and export. `science_capabilities`, `science_workflows` and `doctor` expose actual tools, configured dependencies and task steps. See [scientific workflows](docs/SCIENTIFIC_WORKFLOWS.md).
-- **Explicit crystallographic comparisons.** Use supplied structures and qualified ASE/diffsims operations to compare finite structure/orientation hypotheses across saved regions. Preserve FCC/BCC/HCP, multi-element and projection alternatives within each tool's declared scope. Generic relations are not automatically twins or identified phases.
-- **Human-guided automation.** MCP tools and Skills compose ROI/FFT/measurement steps, bounded structural fields and incremental follow-up. The supported image-first observation route starts from a researcher's ROI and reason. Automatic spatial-feature proposals remain **EXPERIMENTAL** and can miss visible changes.
-- **Conditional physical and topology evidence.** Classical single-domain GPA provides projected displacement, finite strain and rotation under explicit reference assumptions. Saved wrapped GPA phases support conditional projected winding evidence. The bounded twin and cross-method tools retain compatibility, ambiguity, missing information and stopping outcomes.
-- **A shared analysis workspace.** GUI, CLI and Agent use the same provider records. Explicit saves, execution history, guarded recovery and source-proof metadata retain input identity. A retrospective source proof does not upgrade an originally unqualified FFT into strict reuse eligibility.
-- **Local review and export.** Review sequences with explicit frame meaning, export scientific arrays/tables separately from display images, and compose figures. The desktop app wraps the existing Panel; the headless CLI uses the same scientific provider.
+### macOS 与 Windows 桌面版
 
-The [current status](docs/DEVELOPMENT_STATUS.md) separates implemented functionality from the tests actually performed. Individual method and acceptance reports retain their original dates and limitations.
+首个正式桌面发行版 **v0.2.0** 已提供以下安装文件。后续版本请从 [GitHub Releases](https://github.com/wuchqwq/microscopy-workbench/releases/latest) 获取。
 
-## Quick start
+| 平台 | 下载 v0.2.0 | 使用方式 |
+| --- | --- | --- |
+| macOS · Apple Silicon (arm64) | [DMG 安装包](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-macos-arm64.dmg) | 将应用复制到 Applications 后打开 |
+| Windows · x64 | [EXE 安装包](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64-setup.exe) | 安装后从快捷方式启动 |
+| Windows · x64 | [ZIP 便携版](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/microscopy-workbench-0.2.0-windows-x64.zip) | 完整解压后运行应用 |
 
-### Desktop app: macOS and Windows
+发行包已内置 Electron、Node 和 CPU 科学计算 Python 环境，无须另装依赖、下载源码或登录 AI 账号即可进行本地图像分析。
 
-Download the **macOS Apple silicon DMG**, **Windows x64 installer**, or **Windows x64 portable ZIP** from [Releases](https://github.com/wuchqwq/microscopy-workbench/releases/latest). You do not need a separate Node, Python, Electron or source checkout for these distributions. Version 0.2.0 does not provide an Intel Mac package; the [desktop guide](docs/DESKTOP_RELEASE.md) explains the upstream dependency limit, checksum verification and first-launch prompts for the ad-hoc-signed Mac app and unsigned Windows distribution.
+首次打开时，选择**应用安装目录之外**的分析工作区，再打开原始图像。选择 ROI 后即可尝试 FFT 或测量；关闭前明确保存工作区，下次选择同一目录继续。升级前备份完整工作区，保留原始数据路径。
 
-Open the app, choose an analysis workspace **outside the application directory**, and select an original image. Explicitly save the workspace before closing; reopen that same directory to continue. Local image analysis does not require a model account. Core image tools, GPA, ASE/diffsims, RosettaSciIO and HDF5 dependencies are included; their scientific input requirements still apply.
+**安装注意：**0.2.0 暂不提供 Intel Mac 安装包；Linux 使用源码安装。Mac 为 ad-hoc 签名，尚未进行 Developer ID 签名和 Apple 公证；Windows 未由本项目进行 Authenticode 签名。请先核对下载来源和 [SHA256SUMS.txt](https://github.com/wuchqwq/microscopy-workbench/releases/download/v0.2.0/SHA256SUMS.txt)，再按系统提示和[中文安装指南](docs/DESKTOP_RELEASE.md#中文快速开始)操作。实际验收系统版本以发布页的证据记录为准。
 
-### Source checkout and Linux
+[版本说明](docs/RELEASE_NOTES_0.2.0.md) · [安装与升级指南](docs/DESKTOP_RELEASE.md#中文快速开始)
 
-The [source installer](docs/INSTALL.md) prepares an independent environment on macOS, Linux or Windows. Preview with `./install.sh --dry-run` or `install.cmd --dry-run`; it does not change MCP client settings or authentication.
+### 源码安装与 Linux
 
-Use **Node.js 22.x or 24.x** and an independent scientific Python environment. **Python 3.13 is recommended and is the CI reference**. Scientific tools still declare Python 3.10+, which is not continuously CI-qualified; the optional configuration registrar needs 3.11+. See [runtime support](docs/CI_SUPPORT.md).
+[源码安装器](docs/INSTALL.md)在 macOS、Linux 或 Windows 上准备独立环境。先运行 `./install.sh --dry-run` 或 `install.cmd --dry-run` 预览；不会修改 MCP 客户端设置或认证配置。
 
-From a new checkout on macOS/Linux:
+使用 **Node.js 22.x 或 24.x**，以及独立的科学计算 Python 环境。**推荐 Python 3.13，也是 CI 参考版本**。科学工具仍声明支持 Python 3.10+，但该下限尚无持续 CI 验证；可选配置注册器需要 3.11+。参见[运行时支持](docs/CI_SUPPORT.md)。
+
+在 macOS/Linux 的新 checkout 中运行：
 
 ```bash
 git clone https://github.com/wuchqwq/microscopy-workbench.git
@@ -63,47 +59,77 @@ npm run inspect -- --source /absolute/path/to/image.tiff \
   --python /absolute/path/to/microscopy-workbench/.venv/bin/python
 ```
 
-Replace all example paths with real **absolute paths**. Keep the Inspector running and open the private local URL it prints. On Windows, create the environment with `py -3 -m venv .venv` and use `.venv\Scripts\python.exe`. Supported formats, explicit dataset/plane selection and safe MCP configuration are in [client setup](docs/CLIENT_SETUP.md).
+将示例路径替换为真实的**绝对路径**。保持 Inspector 运行，打开终端给出的本机私有地址。Windows 使用 `py -3 -m venv .venv` 创建环境，Python 路径为 `.venv\Scripts\python.exe`。支持格式、明确的数据集/平面选择和安全 MCP 配置见[客户端配置](docs/CLIENT_SETUP.zh-CN.md)。
 
-For GPA and the upstream GPA records used by topology, install the optional requirements in the **same** scientific environment:
+需要 GPA，或拓扑分析所需的上游 GPA 记录时，在**同一个**科学环境安装可选依赖：
 
 ```bash
 .venv/bin/python -m pip install -r requirements-gpa.txt
 ```
 
-Structure simulations need their separately documented [optional dependencies](docs/STRUCTURE_DIFFRACTION_TOOLS.md). Do not install every optional package just to open an image.
+结构模拟需要单独说明的[可选依赖](docs/STRUCTURE_DIFFRACTION_TOOLS.md)。仅打开图像时，无须安装全部可选包。
 
-### Choose an entry
+### 选择入口
 
-- **Installed desktop app:** follow the [desktop distribution guide](docs/DESKTOP_RELEASE.md). The app carries its own runtimes and uses an external analysis workspace.
-- **Local image review:** start with the Inspector above. No Agent is required.
-- **AI-assisted analysis:** connect the MCP provider and install the selected Skills or the [MCP + Skills plugin](docs/AUTOMATION_PLUGIN.md). The [zero-dependency npx installer](docs/SKILLS_INSTALL.md) copies the five Skills, including PtyRAD, with Node 22 or 24. The Agent uses the same saved science and guarded Panel operations; the desktop distribution does not include a real model connection or credentials.
-- **Desktop development:** the [source desktop entry](docs/DESKTOP.md) uses its separate Electron lockfile and requires Node 22.12+ within 22.x, or 24.x. Its historical acceptance notes are separate from release-package evidence.
-- **Headless analysis:** use the [structured CLI](docs/CLI.md) for explicit provider commands, saved-ROI comparisons, execution history and source-proof operations.
-- **PtyRAD reconstruction:** use the standalone Skill and its CPU CLI to inspect raw 4D-STEM diffraction, compare rotation candidates, and measure apparent tilt from phase slices. Prepare and run the reconstruction with a separately configured PtyRAD environment. [PtyRAD CLI guide (中文)](skills/scientific-agent/ptyrad-reconstruction/README.md)
+- **已安装的桌面应用：**按[桌面发行版指南](docs/DESKTOP_RELEASE.md#中文快速开始)操作。应用自带运行环境，分析工作区单独保存。
+- **本地图像复核：**使用上述 Inspector，不要求 Agent。
+- **AI 协助分析：**连接 MCP provider，安装选定的 Skills 或 [MCP + Skills 插件](docs/AUTOMATION_PLUGIN.md)。[零依赖 npx 安装器](docs/SKILLS_INSTALL.zh-CN.md)可用 Node 22 或 24 复制包含 PtyRAD 的五个 Skills。Agent 使用同一套科学记录；桌面发行包不包含真实模型连接或认证信息。
+- **桌面开发：**[源码桌面入口](docs/DESKTOP.md)使用单独的 Electron lockfile，要求 Node 22.x 中的 22.12+ 或 24.x。其历史验收记录与发行包验证范围分开保留。
+- **无界面分析：**使用[结构化 CLI](docs/CLI.md)，执行明确的 provider 命令，比较保存的 ROI，读取执行历史和操作来源证明。
+- **PtyRAD 重构：**使用独立 Skill 及其 CPU CLI 检查原始 4D-STEM 衍射、比较旋转候选、从相位切片测量表观倾角。配置和运行重构需要另行准备 PtyRAD 环境。 [PtyRAD 中文 CLI 手册](skills/scientific-agent/ptyrad-reconstruction/README.md)
 
-## Status and scientific limits
+## 已有能力
 
-This checkout's Skills bundle includes PtyRAD diagnostics and a reconstruction workflow. For historical context, PR #131 integrated the reviewed workbench stack through #130, and PR #135 added the portable installer. Platform and real-specimen validation apply to the specific versions and workflows recorded in their acceptance reports. [Workbench integration](https://github.com/wuchqwq/microscopy-workbench/pull/131) · [Portable installer baseline](https://github.com/wuchqwq/microscopy-workbench/pull/135)
+| 科研任务 | 当前提供的能力 |
+| --- | --- |
+| 显微图像观察与测量 | TIFF、符合条件的 DM3/DM4；数值读取、标尺、距离、角度、剖面、ROI 统计及可编辑标注 |
+| FFT 与反射分析 | 局部 FFT、数值峰检测与精化、倒易矢量、晶面间距及角度；可回到 FFT 的原始输入区域 |
+| SAED 选区电子衍射 | 独立倒空间标尺、中心选择、自动斑点检测/人工修订、FCC/BCC/P/HCP 有限索引与候选残差、保存/重开/导出 |
+| GPA 几何相位分析 | 在明确参考假设下计算单域投影位移、有限应变与转动，支持条件性投影拓扑证据 |
+| STEM 图像分析 | HAADF 原子柱候选、目标与参考位置的原始强度统计和剖面；条件满足时可使用固定几何的 S2 拟合工具 |
+| CIF 与结构比较 | ASE/diffsims 运动学衍射模拟、给定带轴与结构假设比较、匹配和未匹配证据 |
+| 4D-STEM 数据观察 | 读取符合要求的扫描数据，提取指定扫描 ROI 的平均衍射图，进行倒空间测量；PtyRAD 独立 CPU 诊断工具 |
+| 工作区与出图 | 保存、重开、来源追踪、分析历史与原请求恢复；科学数组、表格与显示图分离导出，支持图像序列和组合出图 |
 
-This is **research software** for guided microscopy analysis and standalone PtyRAD diagnostics. Use PtyRAD for reconstruction. Phase, twin, and dislocation claims require evidence beyond a local spectral match or compatible projected geometry. Live microscope control is outside this workflow.
+使用 [科学任务与后端说明](docs/SCIENTIFIC_WORKFLOWS.md) 查看八条任务路径及其输入条件；`science_capabilities`、`science_workflows` 与 `doctor` 可报告实际注册工具和运行依赖。并非每个可选计算工具都有专用 GUI。
 
-Original arrays, display images and annotations remain separate. Saved results preserve sources, assumptions, units, revisions and unknown/ambiguous states. Synthetic numerical tests, DOM/HTTP tests, Agent trials, native mouse interaction, platform support and real-specimen physical accuracy are different evidence scopes. Passing one does not imply the others passed.
+原始数组、显示图和标注保持独立；分析结果保留来源、坐标、单位、假设及修订关系。峰候选不自动成为可靠反射，晶格几何相容不等于化学物相确认，STEM 强度差异也不能直接证明元素、占位或缺陷。
 
-For development, follow [AGENTS.md](AGENTS.md) and [scoped regression](docs/CI_SCOPED_REGRESSION.md): test the changed layer and its affected contracts. Documentation-only changes need formatting, links and stated-contract checks, not an unrelated full numerical suite.
+## 如何一起工作
 
-## Documentation
+1. **打开并观察。**明确真实来源、帧或数据集，查看原始数值、带符号标定和未知信息。
+2. **引导分析。**选择一个或多个 ROI。使用观察/Agent 路径时保存观察理由或问题，将准确上下文交给已连接的 Agent。基础 ROI → FFT 不要求填写理由或先明确保存工作区。
+3. **让 Agent 完成有边界的工作。**在输入身份核验通过时复用已有 FFT 和测量，运行相关数值工具，比较给定结构假设，或提出带预算的下一步观察。
+4. **复核并修正。**对照来源图与 FFT，查看未匹配证据，调整保存的 ROI 或峰位，再明确从修订记录继续。
+5. **保存并接续。**保存分析工作区，保留原请求 ID；重开或查询已有结果后，再决定是否开始新计算。
 
-| Start here | English | 简体中文 |
+“交给 Agent 继续”准备的是供已连接客户端使用的显式交接，不包含内嵌聊天，不选择模型，也不会自动唤醒 Agent。参见双语[工作流程](docs/WORKBENCH_WORKFLOW.zh-CN.md)和 [Agent 使用说明](README.agent.zh-CN.md)。
+
+## 状态与科学边界
+
+本项目是面向日常显微分析的**科研软件**，不是显微镜控制系统或全自动物相鉴定器。正式桌面版已在 macOS arm64 和 Windows x64 的原生 CI 环境中完成打包、运行、SAED、保存/重开和导出验收；合成测试通过不等于真实样品准确性、仪器标定精度或所有系统版本均已验证。
+
+当前仍有明确边界：
+
+- SAED 标准环相机常数拟合、粉末环索引和椭圆畸变校正尚未加入；物理间距仍需要独立标尺。
+- 自动实空间特征提案仍为实验性能力；GPA、投影拓扑和孪晶比较必须遵循各自适用条件。
+- PtyRAD GPU 重构和材料相场 PDE 求解器尚未接入；PtyRAD 重构需独立配置环境。
+- 桌面版不内嵌真实模型会话或认证凭据；外部 Agent 需单独配置。
+
+[开发状态](docs/DEVELOPMENT_STATUS.zh-CN.md)和[发布说明](docs/RELEASE_NOTES_0.2.0.md)区分实现范围与验证证据。开发时遵循 [AGENTS.md](AGENTS.md) 和[定向回归](docs/CI_SCOPED_REGRESSION.md)，按改动层及受影响合同选择测试。
+
+## 文档导航
+
+| 从这里开始 | 简体中文 | English |
 | --- | --- | --- |
-| Desktop downloads and upgrades | [Desktop release guide](docs/DESKTOP_RELEASE.md) | [桌面版安装与升级](docs/DESKTOP_RELEASE.md#中文快速开始) |
-| Researcher/Agent working loop | [Workflow](docs/WORKBENCH_WORKFLOW.md) | [工作流程](docs/WORKBENCH_WORKFLOW.zh-CN.md) |
-| Installation and MCP clients | [Client setup](docs/CLIENT_SETUP.md) | [客户端配置](docs/CLIENT_SETUP.zh-CN.md) |
-| Agent responsibilities and recovery | [Agent guide](README.agent.md) | [Agent 使用说明](README.agent.zh-CN.md) |
-| Current mainline and evidence boundaries | [Development status](docs/DEVELOPMENT_STATUS.md) | [开发状态](docs/DEVELOPMENT_STATUS.zh-CN.md) |
+| 桌面下载与升级 | [桌面版安装与升级](docs/DESKTOP_RELEASE.md#中文快速开始) | [Desktop release guide](docs/DESKTOP_RELEASE.md) |
+| 研究者与 Agent 的工作循环 | [工作流程](docs/WORKBENCH_WORKFLOW.zh-CN.md) | [Workflow](docs/WORKBENCH_WORKFLOW.md) |
+| 安装与 MCP 客户端 | [客户端配置](docs/CLIENT_SETUP.zh-CN.md) | [Client setup](docs/CLIENT_SETUP.md) |
+| Agent 职责与恢复 | [Agent 使用说明](README.agent.zh-CN.md) | [Agent guide](README.agent.md) |
+| 当前主线与验收边界 | [开发状态](docs/DEVELOPMENT_STATUS.zh-CN.md) | [Development status](docs/DEVELOPMENT_STATUS.md) |
 
-Detailed method guides: [image windows](docs/IMAGE_FIRST_WINDOWS.md), [manual ROI → crystal evidence](docs/MANUAL_CRYSTAL_WORKFLOW.md), [structure comparison](docs/GENERAL_CRYSTALLOGRAPHIC_EVIDENCE.md), [multiscale fields](docs/MULTISCALE_DOMAINS.md), [active follow-up](docs/ACTIVE_ANALYSIS.md), [GPA](docs/CLASSICAL_GPA.md), [projected topology](docs/PROJECTED_TOPOLOGY.md), [projected twin evidence](docs/PROJECTED_TWIN_EVIDENCE.md), [cross-method continuation](docs/CROSS_METHOD_ANALYSIS.md), [sequences](docs/SEQUENCE_PLUGIN.md), [Panel recovery](docs/INSPECTOR_PANEL_RECOVERY.md) and [Figure Composer](docs/FIGURE_COMPOSER.md).
+详细方法：[图像窗口](docs/IMAGE_FIRST_WINDOWS.md)、[人工 ROI → 晶体学证据](docs/MANUAL_CRYSTAL_WORKFLOW.md)、[结构比较](docs/GENERAL_CRYSTALLOGRAPHIC_EVIDENCE.md)、[多尺度结构场](docs/MULTISCALE_DOMAINS.md)、[主动接续](docs/ACTIVE_ANALYSIS.md)、[GPA](docs/CLASSICAL_GPA.md)、[投影拓扑](docs/PROJECTED_TOPOLOGY.md)、[投影孪晶证据](docs/PROJECTED_TWIN_EVIDENCE.md)、[跨方法接续](docs/CROSS_METHOD_ANALYSIS.md)、[序列](docs/SEQUENCE_PLUGIN.md)、[Panel 恢复](docs/INSPECTOR_PANEL_RECOVERY.md)和 [Figure Composer](docs/FIGURE_COMPOSER.md)。
 
-## License
+## 开源协议
 
-Project code is [MIT](LICENSE). Bundled third-party components retain their own licenses; desktop releases include component notices and matching source archives. Reproducible issues, scientific counterexamples and focused pull requests are welcome.
+项目代码采用 [MIT](LICENSE) 协议。桌面发行包中的第三方组件保留各自协议，发布页提供组件声明及对应源码材料。欢迎提交可复现的问题、科学反例和范围清晰的 Pull Request。
