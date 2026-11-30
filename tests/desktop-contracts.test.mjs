@@ -20,7 +20,7 @@ class MainIpc extends EventEmitter {
 
 test('desktop help runs under ordinary Node without loading Electron or creating scientific state',()=>{
  const working=mkdtempSync(path.join(tmpdir(),'mwb-desktop-help-'));
- try{const result=spawnSync(process.execPath,[path.join(root,'tools/desktop_launcher.mjs'),'--help'],{cwd:working,encoding:'utf8',timeout:10000});assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/desktop:install/);assert.match(result.stdout,/development-machine prototype/);assert.equal(existsSync(path.join(working,'objects')),false);assert.equal(existsSync(path.join(working,'researcher-inspector')),false);}finally{rmSync(working,{recursive:true,force:true});}
+ try{const result=spawnSync(process.execPath,[path.join(root,'tools/desktop_launcher.mjs'),'--help'],{cwd:working,encoding:'utf8',timeout:10000});assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/desktop:install/);assert.match(result.stdout,/development-machine launcher/);assert.match(result.stdout,/Packaged releases use their own Node and Python/);assert.equal(existsSync(path.join(working,'objects')),false);assert.equal(existsSync(path.join(working,'researcher-inspector')),false);}finally{rmSync(working,{recursive:true,force:true});}
 });
 test('desktop path arguments preserve Chinese, spaces, quotes and metacharacters without a shell',()=>{
  const working=mkdtempSync(path.join(tmpdir(),'mwb desktop 中文-'));

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "version": "0.2.0",
+  "tag": "v0.2.0",
+  "targets": ["macos-arm64", "macos-x64", "windows-x64"],
+  "notes": "docs/RELEASE_NOTES_0.2.0.md"
+}

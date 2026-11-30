@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "node_version": "24.22.3",
+  "python_version": "3.13.18",
+  "python_build_standalone_release": "20261124",
+  "targets": {
+    "macos-arm64": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "node": {
+        "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz",
+        "sha256": "ff6e17d4874b76d272212b908cc020d6e815fba5a6c7eaaa06add725840307fd",
+        "root": "node-v24.22.3-darwin-arm64"
+      },
+      "python": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-apple-darwin-install_only.tar.gz",
+        "sha256": "ae7030747b3daddea6925f4e270918c5d977f0347fe5d03adae94ce3a630ed74"
+      }
+    },
+    "macos-x64": {
+      "platform": "darwin",
+      "arch": "x64",
+      "node": {
+        "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-x64.tar.gz",
+        "sha256": "977614af0504c81045e7fd85596dbca0e5f951b96681516dadafedcca8c447f7",
+        "root": "node-v24.22.3-darwin-x64"
+      },
+      "python": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-x86_64-apple-darwin-install_only.tar.gz",
+        "sha256": "0c3b06cbceff2c45077eb81718e604893401365a394f16a7ac380e92ce150e41"
+      }
+    },
+    "windows-x64": {
+      "platform": "win32",
+      "arch": "x64",
+      "node": {
+        "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-win-x64.zip",
+        "sha256": "e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f",
+        "root": "node-v24.22.3-win-x64"
+      },
+      "python": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-x86_64-pc-windows-msvc-install_only.tar.gz",
+        "sha256": "9c22438c8f107dc88505394a87a61aab3504d33d1ce4e22eb177381e5e9b244f"
+      }
+    }
+  }
+}

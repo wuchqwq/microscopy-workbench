@@ -1,0 +1,123 @@
+name: Desktop distributions
+on:
+  pull_request:
+    paths:
+      - 'packaging/**'
+      - 'tools/*desktop*'
+      - 'lib/desktop*'
+      - 'tests/*desktop*'
+      - 'tests/test_package_desktop.py'
+      - 'tests/test_desktop_release.py'
+      - 'desktop-runtime/**'
+      - 'requirements*.txt'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/build.mjs'
+      - '.github/workflows/desktop-release.yml'
+  push:
+    branches: [main]
+    paths: ['packaging/release.json']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the versioned release after all native and main CI gates pass
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: desktop-distributions-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Desktop / ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: macos-arm64
+          - os: macos-15-intel
+            target: macos-x64
+          - os: windows-2022
+            target: windows-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Build the exact source and install the locked Electron runtime
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm ci --prefix desktop-runtime --no-audit --no-fund
+      - name: Isolated test driver (not shipped)
+        run: npm install --prefix "${{ runner.temp }}/mwb-test-driver" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.65.1
+      - name: Packaging and desktop boundary contracts
+        run: |
+          python -B tests/test_package_desktop.py
+          python -B tests/test_desktop_release.py
+          node --test tests/desktop-release-loader.test.mjs
+          node --test dist/tests/desktop-bundle.test.mjs dist/tests/desktop-contracts.test.mjs dist/tests/desktop-panel-activation.test.mjs dist/tests/desktop-panel-viewer.test.mjs
+      - name: Build, relocate, run native science/UI, and verify the distribution
+        env:
+          MICROSCOPY_PLAYWRIGHT_MODULE: ${{ runner.temp }}/mwb-test-driver/node_modules/playwright-core/index.mjs
+          PYTHONNOUSERSITE: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -B tools/build_desktop_release.py --target ${{ matrix.target }} --output "${{ runner.temp }}/mwb-release"
+      - name: Retain only verified distribution assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          path: ${{ runner.temp }}/mwb-release/assets/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Retain detailed validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-evidence-${{ matrix.target }}
+          path: ${{ runner.temp }}/mwb-release/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish:
+    name: Publish verified desktop release
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-macos-*
+          path: ${{ runner.temp }}/release-assets
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-windows-x64
+          path: ${{ runner.temp }}/release-assets
+      - name: Verify all native artifacts and exact main CI before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B tools/publish_desktop_release.py --assets "${{ runner.temp }}/release-assets" --repository "${{ github.repository }}" --sha "${{ github.sha }}"

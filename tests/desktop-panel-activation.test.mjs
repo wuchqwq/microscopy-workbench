@@ -15,7 +15,7 @@ function fixture(t) {
  return {workspace,panelId:'a'.repeat(32),helperSessionId:'b'.repeat(32),generation:2,requestId:'activation-1'};
 }
 
-test('native activation supports macOS only',()=>{
+test('native activation supports macOS and requires a verified release layout on Windows',()=>{
  assert.equal(supportsDesktopPanel('darwin'),true);
  assert.equal(supportsDesktopPanel('win32'),false);
  for(const platform of ['linux','freebsd','aix'])assert.equal(supportsDesktopPanel(platform),false);
