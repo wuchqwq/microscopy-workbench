@@ -6,7 +6,7 @@ import {mkdtempSync,readFileSync,writeFileSync,rmSync,realpathSync} from 'node:f
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
-import {injectPausedEntry} from './desktop-release-inspector.mjs';
+import {injectPausedEntry,observeNativeLifecycle} from './desktop-release-inspector.mjs';
 
 const file=fileURLToPath(new URL('./desktop-release-native-loader.cjs',import.meta.url));
 const source=readFileSync(file,'utf8');
@@ -32,6 +32,24 @@ test('test-only hook preserves unknown options and refuses a second injection',(
  const context=vm.createContext({process:{argv:['packaged-electron',...unknown],on(){},stderr:{write(){}}},require:name=>name==='node:child_process'?{spawn(){}}:{syncBuiltinESMExports(){}}});
  vm.runInContext('(function(){'+source+'})()',context);assert.deepEqual(Array.from(context.process.argv),['packaged-electron',...unknown]);
  assert.throws(()=>vm.runInContext('(function(){'+source+'})()',context),/already injected/);
+});
+
+test('native lifecycle diagnostics observe exact IPC and dialog calls without changing replies or making a dialog choice',async()=>{
+ const appEvents=new Map(),ipcEvents=new Map(),sent=[],messages=[],logs=[];
+ const window={webContents:{send(...args){sent.push(args);return 'original-send-result';}}};
+ let answer;const reply=new Promise(resolve=>{answer=resolve;});
+ const dialog={showMessageBox(...args){messages.push(args);return reply;}};
+ const context={__mwbNativeReleaseProbe:{injected:true},process:{stderr:{write:line=>logs.push(line)}},ports:{app:{on:(name,listener)=>appEvents.set(name,listener)},BrowserWindow:{getAllWindows:()=>[window]},dialog,ipcMain:{on:(name,listener)=>ipcEvents.set(name,listener)}}};
+ vm.runInNewContext('('+observeNativeLifecycle.toString()+')(ports)',context);
+ const action={id:12,action:'prepare-close'};assert.equal(window.webContents.send('mwb:action',action),'original-send-result');assert.equal(sent[0][1],action);
+ ipcEvents.get('mwb:action-result')({}, {id:12,ok:false,error:'Original operation remains unresolved'});
+ const options={title:'Original native question',message:'Keep the workspace open?',buttons:['Keep open','Cancel']};
+ const actual=dialog.showMessageBox(window,options);assert.equal(actual,reply);assert.equal(messages.length,1);assert.equal(messages[0][0],window);assert.equal(messages[0][1],options);
+ assert.equal(context.__mwbNativeReleaseProbe.lifecycle.some(event=>event.kind==='native_dialog_return'),false);
+ const original={response:1};answer(original);assert.equal(await actual,original);await Promise.resolve();
+ appEvents.get('before-quit')({preventDefault:()=>assert.fail('An observer must not alter native quit')});
+ assert.deepEqual(Array.from(context.__mwbNativeReleaseProbe.lifecycle,event=>event.kind),['renderer_action_request','renderer_action_reply','native_dialog_open','native_dialog_return','before-quit']);
+ assert.equal(context.__mwbNativeReleaseProbe.lifecycle[1].error,'Original operation remains unresolved');assert.equal(logs.length,5);
 });
 
 test('real Node inspector pauses an ESM entry, synchronously injects the hook and resumes the same entry and helper',async t=>{

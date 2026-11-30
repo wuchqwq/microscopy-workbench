@@ -26,7 +26,7 @@ test('relocated macOS bundle resolves its own Electron without a development dep
  assert.throws(()=>bundledDesktopExecutable(app,'darwin'),/Bundled Electron executable/);
 });
 
-const manifest=platform=>({format:2,kind:'DESKTOP_DISTRIBUTION_CANDIDATE',platform,architecture:platform==='darwin'?'arm64':'x64',version:'0.2.0',product_name:'Microscopy Workbench',entrypoint:'runtime/tools/desktop_bundle_entry.mjs',node_path:platform==='darwin'?'runtimes/node/bin/node':'runtimes/node/node.exe',python_path:platform==='darwin'?'runtimes/python/bin/python3.13':'runtimes/python/python.exe',electron_path:platform==='darwin'?'../../MacOS/Electron':'../../Microscopy Workbench.exe'});
+const manifest=platform=>({format:2,kind:'DESKTOP_DISTRIBUTION_CANDIDATE',platform,architecture:platform==='darwin'?'arm64':'x64',version:'0.2.0',product_name:'Microscopy Workbench',entrypoint:'runtime/tools/desktop_bundle_entry.mjs',node_path:platform==='darwin'?'runtimes/node/bin/node':'runtimes/node/node.exe',python_path:platform==='darwin'?'runtimes/python/bin/python3.13':'runtimes/python/python.exe',electron_path:platform==='darwin'?'../../MacOS/MicroscopyWorkbench':'../../Microscopy Workbench.exe'});
 function releaseFixture(t,platform='win32'){
  const scratch=realpathSync.native(mkdtempSync(path.join(tmpdir(),'relocated release 中文-')));t.after(()=>rmSync(scratch,{recursive:true,force:true}));
  const app=path.join(scratch,...(platform==='win32'?['Workbench','resources','app']:['Workbench.app','Contents','Resources','app'])),data=manifest(platform);
@@ -53,10 +53,14 @@ test('release manifests cannot redirect runtime paths, alter architecture or sel
  writeFileSync(metadata,' '.repeat(2*1024*1024+1));assert.throws(()=>readDesktopBundleMetadata(app,'win32'),/bounded/);
  unlinkSync(metadata);assert.equal(bundledDesktopExecutable(app,'win32'),null);assert.throws(()=>bundledDesktopArguments(app,[],'win32'),/manifest/);
 });
-test('Intel Mac release and historical local Mac manifest retain the same fixed layout',t=>{
+test('Mac release uses its named executable while historical local manifests retain the old fixed executable',t=>{
  const {app,data,metadata}=releaseFixture(t,'darwin');
  writeFileSync(metadata,JSON.stringify({...data,architecture:'x64'}));assert.equal(readDesktopBundleMetadata(app,'darwin').architecture,'x64');assert.ok(bundledDesktopArguments(app,[],'darwin')[1].endsWith(path.join('node','bin','node')));
- for(const format of [undefined,1]){writeFileSync(metadata,JSON.stringify({format,kind:'LOCAL_UNRELEASED_CANDIDATE',architecture:'arm64'}));assert.equal(readDesktopBundleMetadata(app,'darwin'),null);assert.ok(bundledDesktopExecutable(app,'darwin'));}
+ assert.equal(bundledDesktopExecutable(app,'darwin'),path.resolve(app,'../../MacOS/MicroscopyWorkbench'));
+ const legacy=path.resolve(app,'../../MacOS/Electron');writeFileSync(legacy,'historical local fixture');
+ writeFileSync(metadata,JSON.stringify({...data,electron_path:'../../MacOS/Electron'}));assert.throws(()=>bundledDesktopExecutable(app,'darwin'),/fixed bundle layout/);
+ for(const format of [undefined,1]){writeFileSync(metadata,JSON.stringify({format,kind:'LOCAL_UNRELEASED_CANDIDATE',architecture:'arm64'}));assert.equal(readDesktopBundleMetadata(app,'darwin'),null);assert.equal(bundledDesktopExecutable(app,'darwin'),legacy);}
+ unlinkSync(metadata);assert.equal(bundledDesktopExecutable(app,'darwin'),legacy);
 });
 test('Windows runtime and native executable links are refused before launch',t=>{
  const {app,data}=releaseFixture(t),outside=path.join(path.dirname(path.dirname(app)),'outside.exe');writeFileSync(outside,'inert fixture');

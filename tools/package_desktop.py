@@ -295,7 +295,7 @@ def assemble(args):
     paths = {"entrypoint": "runtime/tools/desktop_bundle_entry.mjs",
              "node_path": "runtimes/node/bin/node" if is_mac else "runtimes/node/node.exe",
              "python_path": "runtimes/python/bin/python3.13" if is_mac else "runtimes/python/python.exe",
-             "electron_path": "../../MacOS/Electron" if is_mac else "../../"+args.product_name+".exe"}
+             "electron_path": "../../MacOS/MicroscopyWorkbench" if is_mac else "../../"+args.product_name+".exe"}
     with tempfile.TemporaryDirectory(prefix="microscopy-desktop-stage-", dir=output.parent) as temporary:
         stage = Path(temporary)/output.name
         copy_tree(electron_source, stage)
@@ -328,6 +328,10 @@ def assemble(args):
             # no runtime/cache/test filtering and no installation or extraction.
             shutil.copytree(materials, notices/"sources", symlinks=False)
         if is_mac:
+            # Electron determines packaged status from the executable basename,
+            # not the enclosing .app name. Keep the reviewed upstream input
+            # unchanged and brand the actual copied executable before signing.
+            (stage/"Contents/MacOS/Electron").rename(stage/"Contents/MacOS/MicroscopyWorkbench")
             icon = Path(__file__).resolve().parents[1]/"assets/macos/Micrograph.icns"
             require(icon.is_file() and icon.read_bytes()[:4] == b"icns", "Branded macOS icon missing")
             copy_file(icon, stage/"Contents/Resources/Micrograph.icns")
@@ -342,6 +346,7 @@ def assemble(args):
                 if not helper:
                     info.pop("CFBundleIconName", None)
                     info["CFBundleIconFile"] = "Micrograph.icns"
+                    info["CFBundleExecutable"] = "MicroscopyWorkbench"
                 file.write_bytes(plistlib.dumps(info))
         else:
             (stage/"electron.exe").rename(stage/(args.product_name+".exe"))

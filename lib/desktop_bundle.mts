@@ -8,7 +8,7 @@ export interface DesktopBundleMetadata {
  entrypoint:string;node_path:string;python_path:string;electron_path:string;
 }
 const layouts={
- darwin:{node_path:'runtimes/node/bin/node',python_path:'runtimes/python/bin/python3.13',electron_path:'../../MacOS/Electron'},
+ darwin:{node_path:'runtimes/node/bin/node',python_path:'runtimes/python/bin/python3.13',electron_path:'../../MacOS/MicroscopyWorkbench'},
  win32:{node_path:'runtimes/node/node.exe',python_path:'runtimes/python/python.exe',electron_path:'../../Microscopy Workbench.exe'},
 } as const;
 function applicationRoot(bundleRoot:string):string {
@@ -49,7 +49,7 @@ export function bundledDesktopExecutable(bundleRoot:string,platform:NodeJS.Platf
  if(path.basename(root)!=='app')return null;
  if(platform==='darwin'&&(path.basename(resources)!=='Resources'||path.basename(contents)!=='Contents'||path.extname(path.dirname(contents))!=='.app'))return null;
  if(platform==='win32'&&(path.basename(resources)!=='resources'||!metadata))return null;
- const executable=path.resolve(root,layouts[platform].electron_path);
+ const executable=path.resolve(root,platform==='darwin'&&!metadata?'../../MacOS/Electron':layouts[platform].electron_path);
  if(!existsSync(executable)||!lstatSync(executable).isFile()||realpathSync.native(executable)!==executable)throw Error('Bundled Electron executable missing or linked outside application');
  return executable;
 }

@@ -55,6 +55,31 @@ export async function injectPausedEntry({endpoint,loader,requireFrom,expectedArg
  }catch(error){inspector.close();throw error;}
 }
 
+// Observe the actual native lifecycle without answering a dialog, modifying an
+// IPC reply, or completing an application's pending operation on its behalf.
+// This function is serialized into the main process after the entry resumes.
+export function observeNativeLifecycle({app,BrowserWindow,dialog,ipcMain}){
+ const probe=globalThis.__mwbNativeReleaseProbe;
+ if(!probe?.injected||probe.native_observers)throw Error('Native lifecycle observer identity mismatch');
+ probe.native_observers=true;probe.lifecycle=[];
+ const record=(kind,details={})=>{const event={at:new Date().toISOString(),kind,...details};if(probe.lifecycle.length<64)probe.lifecycle.push(event);process.stderr.write('Native lifecycle '+JSON.stringify(event)+'\n');};
+ const observed=new WeakSet();
+ const observeWindow=window=>{if(observed.has(window))return;observed.add(window);const send=window.webContents.send;window.webContents.send=function(...args){if(args[0]==='mwb:action')record('renderer_action_request',{id:args[1]?.id,action:args[1]?.action});return send.apply(this,args);};};
+ for(const window of BrowserWindow.getAllWindows())observeWindow(window);
+ app.on('browser-window-created',(_event,window)=>observeWindow(window));
+ ipcMain.on('mwb:action-result',(_event,value)=>record('renderer_action_reply',{id:value?.id,ok:value?.ok,error:value?.error,working_revision:value?.working_revision}));
+ for(const name of ['before-quit','will-quit','quit'])app.on(name,()=>record(name));
+ const show=dialog.showMessageBox;
+ dialog.showMessageBox=function(...args){
+  const options=args.at(-1),id=probe.lifecycle.length;
+  record('native_dialog_open',{id,type:options?.type,title:options?.title,message:options?.message,detail:options?.detail,buttons:options?.buttons});
+  const result=show.apply(this,args);
+  result.then(value=>record('native_dialog_return',{id,response:value?.response}),error=>record('native_dialog_error',{id,error:String(error)}));
+  return result;
+ };
+ return {observing:true};
+}
+
 export async function launchPackagedDesktop({chromium,executable,app,workspace,profile,loader,output,env=process.env,timeout=180000}){
  for(const file of [executable,app,workspace,profile,loader,output])assert.ok(path.isAbsolute(file),'Explicit absolute native verification paths required');
  const nodeEndpoint=deferred(),chromeEndpoint=deferred(),exit=deferred(),deadline=Date.now()+timeout;
@@ -83,7 +108,8 @@ export async function launchPackagedDesktop({chromium,executable,app,workspace,p
   const endpoint=await bounded(nodeEndpoint.promise,remaining(),'Packaged Node inspector');
   inspector=await injectPausedEntry({endpoint,loader,requireFrom,expectedArguments:['--workspace',workspace],timeout:Math.min(30000,remaining())});
   const chromiumEndpoint=await bounded(chromeEndpoint.promise,remaining(),'Packaged Chromium endpoint');
-  browser=await chromium.connectOverCDP(chromiumEndpoint,{timeout:remaining()});persistLog();
+  browser=await chromium.connectOverCDP(chromiumEndpoint,{timeout:remaining()});
+  assert.equal((await evaluate(observeNativeLifecycle)).observing,true);persistLog();
   return {
    async firstWindow({timeout:windowTimeout=60000}={}){const context=browser.contexts()[0];assert.ok(context,'Packaged Chromium context required');return context.pages()[0]??await context.waitForEvent('page',{timeout:windowTimeout});},
    evaluate,
@@ -91,7 +117,8 @@ export async function launchPackagedDesktop({chromium,executable,app,workspace,p
     // app.quit invokes the unchanged native before-quit/save/drain contract.
     // CDP detachment alone is never evidence of a successful application close.
     await evaluate(({app})=>{app.quit();});inspector.close();
-    const outcome=await bounded(exit.promise,60000,'Normal packaged application close');
+    let outcome;try{outcome=await bounded(exit.promise,60000,'Normal packaged application close');}
+    catch(error){try{const page=browser.contexts()[0]?.pages()[0];if(page)await page.screenshot({path:path.join(output,'native-close-timeout.png'),fullPage:true,timeout:5000});}catch{}persistLog();throw error;}
     assert.equal(outcome.code,0,'Native application must exit normally after app.quit');assert.equal(outcome.signal,null);
     await browser.close().catch(()=>{});persistLog();return outcome;
    })();},
